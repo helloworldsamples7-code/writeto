@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WriteTo — A Vault for Unsaid Letters</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Playfair Display & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Figtree', 'system-ui', 'sans-serif'],
+            display: ['Playfair Display', 'Georgia', 'serif'],
+            serif: ['Lora', 'Georgia', 'serif']
+          },
+          colors: {
+            paper: {
+              light: '#F7F3EB',
+              card: '#FFFDF8',
+              line: '#E5DCCB',
+              ink: '#2C2620',
+              muted: '#7A6F62',
+              dark: '#181512',
+              darkCard: '#221E1A',
+              darkLine: '#38312A',
+              darkInk: '#EDE6DA',
+              darkMuted: '#A19586'
+            },
+            accent: {
+              clay: '#9E5A47',
+              clayHover: '#874B3A',
+              sage: '#4F6D5C',
+              amber: '#9A6B2F',
+            }
+          },
+          boxShadow: {
+            paper: '0 10px 30px -12px rgba(44, 38, 32, 0.10), 0 2px 6px -1px rgba(44, 38, 32, 0.05)',
+            'paper-dark': '0 12px 32px -12px rgba(0, 0, 0, 0.55)',
+            envelope: '0 6px 18px -6px rgba(44, 38, 32, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle analog paper grain background */
+    body {
+      background-image:
+        radial-gradient(rgba(122, 111, 98, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(122, 111, 98, 0.04) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    html.dark body {
+      background-image:
+        radial-gradient(rgba(237, 230, 218, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(237, 230, 218, 0.02) 1px, transparent 0);
+    }
+
+    /* Folded stationery subtle crease */
+    .letter-crease {
+      position: relative;
+    }
+    .letter-crease::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(122, 111, 98, 0.12), transparent);
+      pointer-events: none;
+    }
+
+    /* Smooth view transition */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out forwards;
+    }
+
+    /* Subtle scrollbar styling */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(122, 111, 98, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(122, 111, 98, 0.4); }
+
+    :focus-visible { outline: 2px solid #9E5A47; outline-offset: 2px; }
+    #letters-grid > button { position: relative; overflow: hidden; }
+    #letters-grid > button::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: repeating-linear-gradient(115deg,#9E5A47 0 14px,transparent 14px 22px,#4F6D5C 22px 36px,transparent 36px 44px); opacity: .55; }
+    /* Hover graphics */
+    #nav-brand svg, #nav-write svg, #read-send-btn svg, [id^="send-action-"] span svg, #theme-toggle svg { transition: transform .25s ease; }
+    #letters-grid > button::after { content: ""; position: absolute; left: 18px; bottom: 12px; width: 32px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28' fill='%23FFFDF8' stroke='%239E5A47' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M3 12 16 2l13 10v14H3z'/%3E%3Cpath d='M8 17V7h16v10'/%3E%3Cpath d='M12 11h8M12 14h6' fill='none'/%3E%3Cpath d='M3 12l13 9 13-9v14H3z'/%3E%3C/svg%3E") center / contain no-repeat; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
+    #letters-grid > button:focus-visible::after { opacity: 1; transform: none; }
+    @media (hover: hover) {
+      #letters-grid > button:hover::after { opacity: 1; transform: none; }
+      #nav-brand:hover svg { transform: rotate(-10deg) scale(1.15); }
+      #nav-write:hover svg { transform: rotate(90deg); }
+      #read-send-btn:hover svg { transform: translate(3px, -4px) rotate(12deg); }
+      [id^="send-action-"]:hover span svg { transform: scale(1.2) rotate(-6deg); }
+      #theme-toggle:hover svg { transform: rotate(25deg); }
+      #btn-save-vault, #btn-mark-ready, #empty-write-btn { transition: transform .2s, box-shadow .2s, background-color .2s; }
+      #btn-save-vault:hover, #btn-mark-ready:hover, #empty-write-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgba(135,75,58,.55); }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+    html.dark input[type="date"] { color-scheme: dark; }
+  </style>
+</head>
+<body class="min-h-screen bg-paper-light dark:bg-paper-dark text-paper-ink dark:text-paper-darkInk font-sans transition-colors duration-300 antialiased">
+  <!-- Festive Snow Canvas -->
+<canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-20" aria-hidden="true"></canvas>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border backdrop-blur-md bg-paper-ink text-paper-light border-paper-ink/20 dark:bg-paper-darkCard dark:text-paper-darkInk dark:border-paper-darkLine"></div>
+  </div>
+
+  <!-- Sign in before writing -->
+  <div id="signin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <h3 class="font-display text-2xl">Sign in to write</h3>
+      <p class="text-sm text-paper-muted dark:text-paper-darkMuted mt-2">Your letters are kept with your Google account, so they're there when you're ready.</p>
+      <button id="signin-continue" type="button" class="mt-5 w-full px-5 py-2.5 text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white transition">Continue with Google</button>
+      <button id="signin-cancel" type="button" class="mt-2 px-4 py-2 text-sm text-paper-muted dark:text-paper-darkMuted">Not now</button>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-up text-center">
+      <div class="w-11 h-11 mx-auto mb-3.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 class="font-display text-xl font-medium mb-1.5">Delete this letter?</h3>
+      <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed mb-6">
+        Once removed from your vault, this copy can't be brought back.
+      </p>
+      <div class="flex justify-center gap-3">
+        <button id="delete-cancel" class="px-4 py-2 text-sm rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/5 dark:hover:bg-white/5 transition">Cancel</button>
+        <button id="delete-confirm" class="px-5 py-2 text-sm font-medium rounded-xl bg-red-600 hover:bg-red-700 text-white shadow-sm transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send Letter Modal -->
+  <div id="send-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="font-display text-2xl font-medium">Send this letter</h3>
+          <p class="text-xs text-paper-muted dark:text-paper-darkMuted mt-1">
+            To <span id="send-modal-recipient" class="font-medium text-paper-ink dark:text-paper-darkInk"></span> — a copy stays saved in your vault.
+          </p>
+        </div>
+        <button id="send-modal-close" class="p-1.5 rounded-lg text-paper-muted hover:text-paper-ink dark:hover:text-paper-darkInk hover:bg-black/5 dark:hover:bg-white/5 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="send-action-copy" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition text-left">
+          <span class="w-9 h-9 rounded-lg bg-accent-clay/10 text-accent-clay flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-medium">Copy to clipboard</div>
+            <div class="text-xs text-paper-muted dark:text-paper-darkMuted">Paste it anywhere you'd like to send it</div>
+          </div>
+        </button>
+
+        <button id="send-action-email" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition text-left">
+          <span class="w-9 h-9 rounded-lg bg-accent-sage/15 text-accent-sage flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-medium">Send via Email</div>
+            <div class="text-xs text-paper-muted dark:text-paper-darkMuted">Opens your default mail app (mailto:)</div>
+          </div>
+        </button>
+
+        <button id="send-action-whatsapp" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition text-left">
+          <span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-medium">Share via WhatsApp</div>
+            <div class="text-xs text-paper-muted dark:text-paper-darkMuted">Opens WhatsApp with your letter pre-filled</div>
+          </div>
+        </button>
+
+        <button id="send-action-native" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition text-left">
+          <span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-medium">Share via device…</div>
+            <div class="text-xs text-paper-muted dark:text-paper-darkMuted">Uses your native share sheet</div>
+          </div>
+        </button>
+      </div>
+
+      <button id="send-action-mark-only" class="w-full mt-3 py-2 text-xs text-paper-muted dark:text-paper-darkMuted hover:text-accent-clay transition">
+        Just mark as sent in my vault
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <!-- Top Header / Navigation -->
+    <header class="sticky top-0 z-30 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-4 backdrop-blur-md bg-paper-light/85 dark:bg-paper-dark/85 border-b border-paper-line/70 dark:border-paper-darkLine/70">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+        <button id="nav-brand" class="flex items-center gap-2.5 group text-left">
+          <span class="hidden min-[360px]:flex w-9 h-9 rounded-xl bg-accent-clay/12 dark:bg-accent-clay/20 border border-accent-clay/25 items-center justify-center text-accent-clay group-hover:scale-105 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </span>
+          <div>
+            <span class="font-display text-xl font-semibold tracking-tight block leading-none">WriteTo</span>
+            <span class="text-xs text-paper-muted dark:text-paper-darkMuted hidden sm:block mt-0.5">Letters for when the time is right</span>
+          </div>
+        </button>
+
+        <nav class="flex items-center gap-1.5 sm:gap-2">
+          <button id="nav-vault" class="px-3 sm:px-3.5 py-2 text-xs sm:text-sm rounded-xl font-medium transition">Vault</button>
+          <button id="nav-write" aria-label="Write a letter" class="px-2.5 sm:px-4 py-2 text-xs sm:text-sm rounded-xl font-medium bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden sm:inline">Write Letter</span>
+          </button>
+          <button id="theme-toggle" class="p-2 rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/5 dark:hover:bg-white/5 transition" title="Toggle light/dark mode" aria-label="Toggle theme">
+            <svg id="icon-moon" class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+
+          <!-- Google Login / User Profile Menu -->
+          <div class="relative flex items-center pl-1 sm:pl-1.5 border-l border-paper-line/70 dark:border-paper-darkLine/70">
+            <!-- Signed-out Button -->
+            <button id="google-signin-btn" type="button" aria-label="Sign in with Google" class="px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-paper-line dark:border-paper-darkLine bg-paper-card dark:bg-paper-darkCard hover:bg-black/[0.03] dark:hover:bg-white/[0.05] shadow-sm transition inline-flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span class="hidden md:inline">Sign in with Google</span>
+              <span class="hidden sm:inline md:hidden">Sign in</span>
+            </button>
+
+            <!-- Signed-in Profile Trigger & Dropdown -->
+            <div id="user-menu-wrap" class="hidden relative">
+              <button id="user-menu-btn" type="button" class="flex items-center gap-2 p-1 pr-2 rounded-xl border border-paper-line dark:border-paper-darkLine bg-paper-card dark:bg-paper-darkCard hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition" aria-haspopup="true" aria-expanded="false">
+                <img id="user-avatar" src="https://placehold.co/64x64/9E5A47/FFFFFF?text=U" alt="User avatar" onerror="this.onerror=null;this.src='https://placehold.co/64x64/9E5A47/FFFFFF?text=U';" class="w-7 h-7 rounded-lg object-cover border border-paper-line/60 dark:border-paper-darkLine/60" />
+                <span id="user-display-name" class="hidden md:inline text-xs font-medium max-w-[110px] truncate">Account</span>
+                <svg class="w-3.5 h-3.5 text-paper-muted dark:text-paper-darkMuted hidden sm:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+
+              <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine shadow-xl p-2 z-50 animate-fade-up">
+                <div class="px-3 py-2 border-b border-paper-line/70 dark:border-paper-darkLine/70 mb-1">
+                  <div id="dropdown-user-name" class="text-sm font-medium truncate">Signed in</div>
+                  <div id="dropdown-user-email" class="text-xs text-paper-muted dark:text-paper-darkMuted truncate"></div>
+                </div>
+                <button id="signout-btn" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs sm:text-sm rounded-xl text-red-700 dark:text-red-400 hover:bg-red-500/10 transition text-left">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                  <span>Sign out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="pt-8 sm:pt-10">
+      <!-- VIEW 1: VAULT (HOME) -->
+      <section id="view-vault" class="animate-fade-up">
+        <!-- Core Motto Banner -->
+        <div class="text-center max-w-2xl mx-auto mb-9 sm:mb-11">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine text-xs text-paper-muted dark:text-paper-darkMuted mb-4 shadow-sm">
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span id="sync-text">Connecting vault…</span>
+          </div>
+          <p class="font-display italic text-xl sm:text-2xl leading-relaxed text-paper-ink/90 dark:text-paper-darkInk/90">
+            “Memories and emotions fade with time. The words you want to let out—but can't send just yet—shouldn't be lost among random files.”
+          </p>
+        </div>
+
+        <div id="reminder-banner" class="hidden mb-7 space-y-3"></div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 mb-7">
+          <div class="inline-flex flex-wrap p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-paper-line/70 dark:border-paper-darkLine/70 self-start">
+            <button data-filter="all" class="filter-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition">All</button>
+            <button data-filter="draft" class="filter-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition">Drafts</button>
+            <button data-filter="ready" class="filter-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition">Ready</button>
+            <button data-filter="sent" class="filter-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition">Sent</button>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-paper-muted dark:text-paper-darkMuted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="search-input" type="text" placeholder="Search letters…" class="w-full pl-9 pr-3.5 py-2 text-sm rounded-xl bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine focus:outline-none focus:ring-2 focus:ring-accent-clay/30 focus:border-accent-clay transition" />
+          </div>
+        </div>
+
+        <!-- Envelopes Grid -->
+        <div id="letters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- Empty State -->
+        <div id="vault-empty" class="hidden text-center py-20 px-4 border border-dashed border-paper-line dark:border-paper-darkLine rounded-2xl bg-paper-card/50 dark:bg-paper-darkCard/40">
+          <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-accent-clay/10 text-accent-clay flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          </div>
+          <h3 class="font-display text-xl mb-1.5">Your vault is quiet for now</h3>
+          <p class="text-sm text-paper-muted dark:text-paper-darkMuted max-w-sm mx-auto mb-5">
+            Write a letter you're not ready to send yet. It'll stay safe here until the timing feels right—or until you choose to let it go.
+          </p>
+          <button id="empty-write-btn" class="px-5 py-2.5 text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition">
+            Write your first letter
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: WRITE / EDIT LETTER (Clean & Minimal — No Context/Mood/Tag Selectors) -->
+      <section id="view-write" class="hidden animate-fade-up max-w-3xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+          <button id="write-back-btn" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Back to Vault
+          </button>
+          <span id="write-mode-label" class="text-xs text-paper-muted dark:text-paper-darkMuted">New Letter</span>
+        </div>
+
+        <form id="letter-form" class="bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-6 sm:p-10 shadow-paper dark:shadow-paper-dark">
+          <input type="hidden" id="letter-id" />
+
+          <!-- Recipient -->
+          <div class="mb-6">
+            <label for="input-recipient" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">To (Name or alias)</label>
+            <input id="input-recipient" type="text" required placeholder="e.g., Someone I met briefly, Maya, Future Me…" class="w-full font-display text-2xl sm:text-3xl bg-transparent border-b border-paper-line dark:border-paper-darkLine pb-2 focus:outline-none focus:border-accent-clay transition placeholder:text-paper-muted/40 dark:placeholder:text-paper-darkMuted/40" />
+          </div>
+
+          <!-- Optional Title / Subject -->
+          <div class="mb-7">
+            <label for="input-title" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">Title / Subject <span class="opacity-75">(optional)</span></label>
+            <input id="input-title" type="text" placeholder="e.g., What I didn't know how to say that evening" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-paper-light dark:bg-paper-dark border border-paper-line dark:border-paper-darkLine focus:outline-none focus:ring-2 focus:ring-accent-clay/30 focus:border-accent-clay transition" />
+          </div>
+
+          <!-- Distraction-free Letter Body -->
+          <div class="mb-7">
+            <div class="flex items-center justify-between mb-2">
+              <label for="input-body" class="block text-xs text-paper-muted dark:text-paper-darkMuted">Your letter</label>
+              <span id="word-count" class="text-xs text-paper-muted dark:text-paper-darkMuted">0 words</span>
+            </div>
+            <textarea id="input-body" required rows="12" placeholder="Write it exactly how it feels right now. Nothing is sent unless you choose to send it…" class="w-full font-serif text-base sm:text-lg leading-[1.85] bg-transparent border border-paper-line/80 dark:border-paper-darkLine rounded-2xl p-4 sm:p-5 focus:outline-none focus:ring-2 focus:ring-accent-clay/25 focus:border-accent-clay transition resize-y placeholder:text-paper-muted/45 dark:placeholder:text-paper-darkMuted/45"></textarea>
+          </div>
+
+          <!-- Optional Revisit Note -->
+          <div class="mb-8">
+            <label for="input-revisit" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">Revisit Note <span class="opacity-75">(optional — why you're holding onto this)</span></label>
+            <input id="input-revisit" type="text" placeholder="e.g., Send once we actually know each other better" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-paper-light dark:bg-paper-dark border border-paper-line dark:border-paper-darkLine focus:outline-none focus:ring-2 focus:ring-accent-clay/30 focus:border-accent-clay transition" />
+          </div>
+
+          <div class="mb-7">
+            <label for="input-remind" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">Remind me when I'm ready (optional)</label>
+            <input id="input-remind" type="date" class="px-3.5 py-2.5 text-sm rounded-xl bg-paper-light dark:bg-paper-dark border border-paper-line dark:border-paper-darkLine focus:border-accent-clay" />
+            <p class="text-xs text-paper-muted dark:text-paper-darkMuted mt-2">Just a nudge for you, shown when you visit. The letter is never sent for you.</p>
+          </div>
+
+          <div class="mb-7 rounded-xl bg-accent-sage/10 px-4 py-3 text-sm">
+            <p class="font-medium">Your words stay yours to send.</p>
+            <p class="text-xs mt-1 text-paper-muted dark:text-paper-darkMuted">Nothing goes to the other person unless you choose to send it.</p>
+            <details class="text-xs mt-2 text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+              <summary class="cursor-pointer underline">How your letters are kept</summary>
+              <p class="mt-2">Letters are saved in Google Firebase under your Google account, and other users can't open them.</p>
+              <p class="mt-2">They aren't end-to-end encrypted, so whoever runs WriteTo can technically access them.</p>
+            </details>
+          </div>
+
+          <!-- Actions: Save to Vault, Mark Ready, Cancel -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-paper-line/70 dark:border-paper-darkLine/70">
+            <button type="button" id="write-cancel-btn" class="px-4 py-2.5 text-sm rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/5 dark:hover:bg-white/5 transition">
+              Cancel
+            </button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="btn-mark-ready" class="px-4 py-2.5 text-sm font-medium rounded-xl border border-accent-sage/40 text-accent-sage bg-accent-sage/5 hover:bg-accent-sage/15 transition">
+                Mark Ready
+              </button>
+              <button type="submit" id="btn-save-vault" class="px-5 py-2.5 text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition">
+                Save to Vault
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- VIEW 3: LETTER READER VIEW -->
+      <section id="view-read" class="hidden animate-fade-up max-w-3xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <button id="read-back-btn" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Back to Vault
+          </button>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="read-edit-btn" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/5 dark:hover:bg-white/5 transition">Edit</button>
+            <button id="read-delete-btn" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-paper-line dark:border-paper-darkLine text-red-700 dark:text-red-400 hover:bg-red-500/10 transition">Delete</button>
+            <button id="read-send-btn" class="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+              <span>Send Letter</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stationery Letter Card -->
+        <article class="letter-crease bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-7 sm:p-12 shadow-paper dark:shadow-paper-dark relative overflow-hidden">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-6 mb-8 border-b border-paper-line/80 dark:border-paper-darkLine/80">
+            <div>
+              <div class="mb-3">
+                <span id="read-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"></span>
+              </div>
+              <h2 class="font-display text-3xl sm:text-4xl font-medium">To <span id="read-recipient" class="italic"></span>,</h2>
+              <p id="read-title" class="font-serif italic text-paper-muted dark:text-paper-darkMuted mt-2 hidden"></p>
+            </div>
+            <div class="text-left sm:text-right text-xs text-paper-muted dark:text-paper-darkMuted space-y-1">
+              <div id="read-date"></div>
+              <div id="read-remind" class="hidden text-accent-clay"></div>
+              <div id="read-subdate" class="font-medium hidden"></div>
+            </div>
+          </div>
+
+          <div id="read-body" class="font-serif text-base sm:text-lg leading-[1.9] whitespace-pre-wrap text-paper-ink/95 dark:text-paper-darkInk/95 min-h-[180px]"></div>
+
+          <div id="read-revisit-wrap" class="hidden mt-10 pt-5 border-t border-paper-line/70 dark:border-paper-darkLine/70 flex items-center gap-2 text-xs text-paper-muted dark:text-paper-darkMuted">
+            <svg class="w-4 h-4 text-accent-clay shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Revisit note: <strong id="read-revisit" class="font-medium text-paper-ink dark:text-paper-darkInk"></strong></span>
+          </div>
+        </article>
+      </section>
+
+<!-- VIEW 4: ABOUT / STORY PAGE -->
+<section id="view-about" class="hidden animate-fade-up max-w-3xl mx-auto">
+  <!-- Top Bar -->
+  <div class="flex items-center justify-between mb-6">
+    <button id="about-back-btn" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      Back to Vault
+    </button>
+    <span class="text-xs text-paper-muted dark:text-paper-darkMuted">About WriteTo</span>
+  </div>
+
+  <!-- Main Editorial Card -->
+  <article class="letter-crease bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-7 sm:p-12 shadow-paper dark:shadow-paper-dark space-y-10">
+
+    <!-- Hero / Origin -->
+    <div class="text-center max-w-xl mx-auto pb-8 border-b border-paper-line/80 dark:border-paper-darkLine/80">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-clay/10 text-accent-clay text-xs font-medium mb-4">
+        Why this exists
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-medium leading-tight mb-4">
+        Some words aren't meant to be sent right away.
+      </h1>
+      <p class="font-serif text-base sm:text-lg leading-[1.85] text-paper-muted dark:text-paper-darkMuted">
+        WriteTo is a quiet digital desk for the letters sitting in your head—the ones you want to remember exactly as they felt tonight, without the pressure of hitting send.
+      </p>
+    </div>
+
+    <!-- Story Section (Edit freely) -->
+    <div class="space-y-4">
+      <h2 class="font-display text-2xl font-medium">The story behind the vault</h2>
+      <p class="font-serif text-base leading-[1.85] text-paper-ink/90 dark:text-paper-darkInk/90">
+        Most apps push you to broadcast everything instantly or bury your thoughts inside cold note-taking folders and random .txt files. WriteTo started from a simpler thought: what if you had a place that felt like folded stationery in a desk drawer—somewhere honest words could wait until the timing felt right?
+      </p>
+      <p class="font-serif text-base leading-[1.85] text-paper-ink/90 dark:text-paper-darkInk/90">
+        Maybe you send the letter next week. Maybe you revisit it six months from now and smile at how differently you feel. Either way, it won't get lost.
+      </p>
+    </div>
+
+    <!-- 3-Step Flow -->
+    <div class="pt-4">
+      <h2 class="font-display text-2xl font-medium mb-5">How it works</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
+          <span class="text-xs font-medium text-accent-clay block mb-1.5">01 · Draft</span>
+          <h3 class="font-display text-lg mb-1">Write without pressure</h3>
+          <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+            No feeds, no likes, no read receipts. Just a blank page and the person you're thinking of.
+          </p>
+        </div>
+        <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
+          <span class="text-xs font-medium text-accent-sage block mb-1.5">02 · Hold</span>
+          <h3 class="font-display text-lg mb-1">Keep it safe</h3>
+          <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+            Add a revisit note or a gentle date reminder. Letters stay privately synced to your account.
+          </p>
+        </div>
+        <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
+          <span class="text-xs font-medium text-accent-amber block mb-1.5">03 · Decide</span>
+          <h3 class="font-display text-lg mb-1">Send on your terms</h3>
+          <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+            Copy it, open it in Email or WhatsApp when you're ready—or never send it at all.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Principles / Privacy Transparency -->
+    <div class="rounded-2xl bg-accent-sage/10 border border-accent-sage/20 p-5 sm:p-6 space-y-3">
+      <h2 class="font-display text-xl font-medium">A straight-up note on privacy</h2>
+      <ul class="text-sm text-paper-ink/85 dark:text-paper-darkInk/85 space-y-2 leading-relaxed">
+        <li>• <strong>Nothing auto-sends.</strong> Reminders only nudge you inside your vault—they never message the other person.</li>
+        <li>• <strong>Private by account.</strong> Letters live in Google Firebase under your Google account, locked so other users can't access them.</li>
+        <li>• <strong>No end-to-end encryption (yet).</strong> Just to be transparent: because it's a web app without E2EE, whoever runs WriteTo can technically access database records.</li>
+      </ul>
+    </div>
+
+    <!-- Minimal FAQ -->
+    <div class="space-y-3 pt-2">
+      <h2 class="font-display text-2xl font-medium mb-4">Quick questions</h2>
+
+      <details class="group rounded-xl border border-paper-line dark:border-paper-darkLine p-4">
+        <summary class="cursor-pointer font-medium text-sm flex items-center justify-between">
+          Do I need a Google account to write?
+          <span class="text-paper-muted group-open:rotate-45 transition">+</span>
+        </summary>
+        <p class="mt-2.5 text-xs sm:text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+          Yes. Sign in with Google to write and save letters, so your vault stays with your account even if you switch devices.
+        </p>
+      </details>
+
+      <details class="group rounded-xl border border-paper-line dark:border-paper-darkLine p-4">
+        <summary class="cursor-pointer font-medium text-sm flex items-center justify-between">
+          What happens if I mark a letter as Sent?
+          <span class="text-paper-muted group-open:rotate-45 transition">+</span>
+        </summary>
+        <p class="mt-2.5 text-xs sm:text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+          A copy stays safely archived in your vault under the "Sent" filter so you never lose what you wrote.
+        </p>
+      </details>
+    </div>
+
+    <!-- CTA / Closing Sign-off -->
+    <div class="pt-6 border-t border-paper-line/80 dark:border-paper-darkLine/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="font-serif italic text-sm text-paper-muted dark:text-paper-darkMuted">
+        Made with care for the words that deserve a little more time.
+      </p>
+      <button id="about-write-btn" type="button" class="px-5 py-2.5 text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition shrink-0">
+        Write a letter
+      </button>
+    </div>
+
+  </article>
+</section>
+    </main>
+
+    <footer class="mt-20 pt-10 pb-6 border-t border-paper-line/80 dark:border-paper-darkLine/80 text-paper-muted dark:text-paper-darkMuted">
+      <div class="flex flex-col md:flex-row justify-between items-center md:items-start gap-8 text-center md:text-left">
+        <div class="max-w-sm">
+          <p class="font-display text-2xl text-paper-ink dark:text-paper-darkInk">Some words can wait.</p>
+          <p class="font-serif italic text-sm leading-relaxed mt-2">Keep them somewhere gentle until you're ready, or they are.</p>
+        </div>
+        <div class="flex flex-col items-center md:items-end gap-4">
+          <div class="flex gap-x-6 text-sm">
+            <button id="footer-nav-vault" type="button" class="hover:text-accent-clay transition">Vault</button>
+            <button id="footer-about" type="button" class="hover:text-accent-clay transition">About</button>
+            <button id="footer-back-top" type="button" class="hover:text-accent-clay transition">Back to top</button>
+          </div>
+        </div>
+      </div>
+      <p id="online-wrap" class="hidden mt-8 flex items-center justify-center gap-2 text-sm"><span class="w-2 h-2 rounded-full bg-accent-sage"></span><span id="online-text"></span></p>
+      <p class="mt-8 pt-5 border-t border-paper-line/60 dark:border-paper-darkLine/60 text-center text-xs">WriteTo. It's okay if you never send it.</p>
+    </footer>
+  </div>
+
+  <!-- Firebase Config -->
+  <script>
+    window.__firebase_config = {
+      apiKey: "AIzaSyCUakgdsnEEReoxqjU2X8MFYlHB8SJWeQo",
+      authDomain: "proj-27d7d.firebaseapp.com",
+      projectId: "proj-27d7d",
+      storageBucket: "proj-27d7d.firebasestorage.app",
+      messagingSenderId: "840332530841",
+      appId: "1:840332530841:web:9d57bd3977b837b14d9408",
+      measurementId: "G-PW5NW6T8MK"
+    };
+  </script>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      GoogleAuthProvider,
+      signInWithPopup,
+      linkWithPopup,
+      signInWithCredential,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, setDoc, query, where, getCountFromServer, serverTimestamp, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ----- Storage Keys for Local Fallback -----
+    const LS_LETTERS_KEY = 'unsent_vault_letters_v2';
+    const LS_THEME_KEY = 'unsent_theme';
+
+    // ----- App State -----
+    const state = {
+      letters: [],
+      filter: 'all',
+      search: '',
+      currentLetterId: null,
+      usingFirebase: false,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'unsent-vault-app',
+      db: null,
+      auth: null,
+      user: null,
+      unsubLetters: null,
+    };
+
+    // ----- DOM Helpers -----
+    const el = (id) => document.getElementById(id);
+    const viewVault = el('view-vault');
+    const viewWrite = el('view-write');
+    const viewRead = el('view-read');
+
+    const lettersGrid = el('letters-grid');
+    const vaultEmpty = el('vault-empty');
+    const searchInput = el('search-input');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    const letterForm = el('letter-form');
+    const inputId = el('letter-id');
+    const inputRecipient = el('input-recipient');
+    const inputTitle = el('input-title');
+    const inputBody = el('input-body');
+    const inputRevisit = el('input-revisit');
+    const inputRemind = el('input-remind');
+    const wordCount = el('word-count');
+    const writeModeLabel = el('write-mode-label');
+
+    const readStatusBadge = el('read-status-badge');
+    const readRecipient = el('read-recipient');
+    const readTitle = el('read-title');
+    const readDate = el('read-date');
+    const readSubdate = el('read-subdate');
+    const readBody = el('read-body');
+    const readRevisitWrap = el('read-revisit-wrap');
+    const readRevisit = el('read-revisit');
+
+    const sendModal = el('send-modal');
+    const sendModalRecipient = el('send-modal-recipient');
+    const deleteModal = el('delete-modal');
+
+    const syncDot = el('sync-dot');
+    const syncText = el('sync-text');
+
+    const googleSignInBtn = el('google-signin-btn');
+    const userMenuWrap = el('user-menu-wrap');
+    const userMenuBtn = el('user-menu-btn');
+    const userDropdown = el('user-dropdown');
+    const userAvatar = el('user-avatar');
+    const userDisplayName = el('user-display-name');
+    const dropdownUserName = el('dropdown-user-name');
+    const dropdownUserEmail = el('dropdown-user-email');
+    const signOutBtn = el('signout-btn');
+
+    // ----- Utility Helpers -----
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return 'Just now';
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'default') {
+      const toast = el('toast');
+      const inner = el('toast-inner');
+      inner.textContent = msg;
+      inner.className = 'px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border backdrop-blur-md transition-colors ';
+      if (type === 'success') {
+        inner.className += 'bg-accent-sage text-white border-accent-sage';
+      } else if (type === 'error') {
+        inner.className += 'bg-red-700 text-white border-red-800';
+      } else {
+        inner.className += 'bg-paper-ink text-paper-light border-paper-ink/20 dark:bg-paper-darkCard dark:text-paper-darkInk dark:border-paper-darkLine';
+      }
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    }
+
+    function saveLocalFallback() {
+      try {
+        localStorage.setItem(LS_LETTERS_KEY, JSON.stringify(state.letters));
+      } catch (_) {
+        // Ignore storage quota or sandbox errors
+      }
+    }
+
+    function loadLocalFallback() {
+      try {
+        const rawLetters = localStorage.getItem(LS_LETTERS_KEY);
+        if (rawLetters) {
+          const parsed = JSON.parse(rawLetters);
+          if (Array.isArray(parsed)) state.letters = parsed;
+        }
+      } catch (_) {
+        // Use in-memory state if localStorage is blocked
+      }
+    }
+
+    function statusMeta(status) {
+      switch (status) {
+        case 'ready':
+          return { label: 'Ready', cls: 'bg-accent-sage/15 text-accent-sage' };
+        case 'sent':
+        case 'world': // letters released before the feed was removed
+          return { label: 'Sent', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' };
+        default:
+          return { label: 'Draft', cls: 'bg-accent-clay/12 text-accent-clay' };
+      }
+    }
+
+    // ----- Theme Toggle -----
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem(LS_THEME_KEY);
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    }
+
+    el('theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem(LS_THEME_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
+    });
+
+    // ----- Navigation -----
+    function switchView(name) {
+      viewVault.classList.add('hidden');
+      viewWrite.classList.add('hidden');
+      viewRead.classList.add('hidden');
+      el('view-about').classList.add('hidden');
+
+      if (name === 'about') el('view-about').classList.remove('hidden');
+      if (name === 'vault') { viewVault.classList.remove('hidden'); renderVault(); }
+      if (name === 'write') viewWrite.classList.remove('hidden');
+      if (name === 'read') viewRead.classList.remove('hidden');
+
+      updateNavHighlight(name);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavHighlight() {
+      el('nav-vault').classList.add('bg-paper-card', 'dark:bg-paper-darkCard', 'border', 'border-paper-line', 'dark:border-paper-darkLine', 'shadow-sm');
+    }
+
+    function updateFilterUI() {
+      const activeCls = ['bg-paper-card', 'dark:bg-paper-darkCard', 'shadow-sm', 'text-paper-ink', 'dark:text-paper-darkInk'];
+      const idleCls = ['text-paper-muted', 'dark:text-paper-darkMuted', 'hover:text-paper-ink', 'dark:hover:text-paper-darkInk'];
+      filterBtns.forEach((btn) => {
+        btn.classList.remove(...activeCls, ...idleCls);
+        if (btn.dataset.filter === state.filter) btn.classList.add(...activeCls);
+        else btn.classList.add(...idleCls);
+      });
+    }
+
+    // ----- Reminders (they only notify the writer, nothing is ever sent) -----
+    function dayFromNow(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    const hasReminder = (l) => Boolean(l.remindOn) && l.status !== 'sent' && l.status !== 'world';
+
+    async function setReminder(letter, remindOn) {
+      try {
+        if (state.usingFirebase && state.db && state.user) {
+          await updateDoc(doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'letters', letter.id), { remindOn });
+        } else {
+          letter.remindOn = remindOn;
+          saveLocalFallback();
+          renderVault();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Could not update the reminder.', 'error');
+      }
+    }
+
+    function renderReminders() {
+      const banner = el('reminder-banner');
+      const due = state.letters.filter((l) => hasReminder(l) && l.remindOn <= dayFromNow(0));
+      banner.innerHTML = '';
+      banner.classList.toggle('hidden', due.length === 0);
+      due.forEach((letter) => {
+        const box = document.createElement('div');
+        box.className = 'rounded-2xl border border-accent-clay/30 bg-accent-clay/10 p-4 flex flex-wrap items-center justify-between gap-3';
+        box.innerHTML = `
+          <div>
+            <p class="font-display text-lg">Your letter to ${escapeHtml(letter.recipient || 'Someone')} is waiting.</p>
+            <p class="text-sm text-paper-muted dark:text-paper-darkMuted">${letter.revisitNote ? `You noted: ${escapeHtml(letter.revisitNote)}` : 'Do you feel ready? It’s fine if not.'}</p>
+          </div>
+          <div class="flex flex-wrap gap-4 text-sm">
+            <button type="button" data-act="open" class="font-medium text-accent-clay">Open letter</button>
+            <button type="button" data-act="later">Remind me in a week</button>
+            <button type="button" data-act="stop">Stop reminding</button>
+          </div>`;
+        box.querySelector('[data-act="open"]').onclick = () => openLetter(letter.id);
+        box.querySelector('[data-act="later"]').onclick = () => setReminder(letter, dayFromNow(7));
+        box.querySelector('[data-act="stop"]').onclick = () => setReminder(letter, '');
+        banner.appendChild(box);
+      });
+    }
+
+    // ----- Render Vault -----
+    function renderVault() {
+      renderReminders();
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.letters
+        .filter((l) => {
+          const st = l.status === 'world' ? 'sent' : l.status || 'draft';
+          if (state.filter !== 'all' && st !== state.filter) return false;
+          if (q) {
+            const hay = `${l.recipient || ''} ${l.title || ''} ${l.body || ''}`.toLowerCase();
+            return hay.includes(q);
+          }
+          return true;
+        })
+        .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+
+      lettersGrid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        lettersGrid.classList.add('hidden');
+        vaultEmpty.classList.remove('hidden');
+        return;
+      }
+
+      lettersGrid.classList.remove('hidden');
+      vaultEmpty.classList.add('hidden');
+
+      filtered.forEach((letter) => {
+        const meta = statusMeta(letter.status || 'draft');
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'group text-left bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-5 shadow-envelope hover:border-accent-clay/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[210px]';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${meta.cls}">${meta.label}</span>
+              <span class="text-xs text-paper-muted dark:text-paper-darkMuted">${formatDate(letter.createdAt)}</span>
+            </div>
+            <h3 class="font-display text-xl mb-1 group-hover:text-accent-clay transition-colors line-clamp-1">
+              To <span class="italic">${escapeHtml(letter.recipient || 'Someone')}</span>
+            </h3>
+            ${letter.title ? `<div class="text-xs italic text-paper-muted dark:text-paper-darkMuted mb-2 line-clamp-1">${escapeHtml(letter.title)}</div>` : ''}
+            <p class="font-serif text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed line-clamp-3">${escapeHtml(letter.body || '')}</p>
+          </div>
+          <div class="flex items-center justify-end pt-4 mt-4 border-t border-paper-line/60 dark:border-paper-darkLine/60 text-xs">
+            ${hasReminder(letter) ? `<span class="mr-3 text-accent-clay">Reminder ${formatDate(letter.remindOn + 'T00:00')}</span>` : ''}
+            <span class="text-paper-muted dark:text-paper-darkMuted group-hover:text-accent-clay group-hover:translate-x-0.5 transition-all">Open →</span>
+          </div>
+        `;
+        card.addEventListener('click', () => openLetter(letter.id));
+        lettersGrid.appendChild(card);
+      });
+    }
+
+    // ----- Open Reader View -----
+    function openLetter(id) {
+      const letter = state.letters.find((l) => l.id === id);
+      if (!letter) return;
+      state.currentLetterId = id;
+
+      const meta = statusMeta(letter.status || 'draft');
+      readStatusBadge.textContent = meta.label;
+      readStatusBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${meta.cls}`;
+
+      readRecipient.textContent = letter.recipient || 'Someone';
+      if (letter.title && letter.title.trim()) {
+        readTitle.textContent = letter.title.trim();
+        readTitle.classList.remove('hidden');
+      } else {
+        readTitle.classList.add('hidden');
+      }
+
+      readDate.textContent = `Saved ${formatDate(letter.createdAt)}`;
+      if (letter.status === 'sent' && letter.sentAt) {
+        readSubdate.textContent = `Sent ${formatDate(letter.sentAt)}`;
+        readSubdate.className = 'text-accent-sage font-medium';
+        readSubdate.classList.remove('hidden');
+      } else {
+        readSubdate.classList.add('hidden');
+      }
+
+      el('read-remind').classList.toggle('hidden', !hasReminder(letter));
+      el('read-remind').textContent = hasReminder(letter) ? `Reminder ${formatDate(letter.remindOn + 'T00:00')}` : '';
+
+      readBody.textContent = letter.body || '';
+
+      if (letter.revisitNote && letter.revisitNote.trim()) {
+        readRevisit.textContent = letter.revisitNote.trim();
+        readRevisitWrap.classList.remove('hidden');
+      } else {
+        readRevisitWrap.classList.add('hidden');
+      }
+
+      switchView('read');
+    }
+
+    // ----- Open Write / Edit View -----
+    function updateWordCount() {
+      const words = (inputBody.value || '').trim().split(/\s+/).filter(Boolean).length;
+      wordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+    }
+
+    // ----- Writing needs a Google account -----
+    let wantsNewLetter = false;
+    const canWrite = () => Boolean(state.auth?.currentUser?.providerData.some((p) => p.providerId === 'google.com'));
+    function toggleSignInPrompt(open) {
+      el('signin-modal').classList.toggle('hidden', !open);
+      el('signin-modal').classList.toggle('flex', open);
+    }
+    el('signin-continue').addEventListener('click', () => {
+      toggleSignInPrompt(false);
+      googleSignInBtn.click();
+    });
+    el('signin-cancel').addEventListener('click', () => {
+      wantsNewLetter = false;
+      toggleSignInPrompt(false);
+    });
+
+    function openWrite(letter = null) {
+      if (!canWrite()) {
+        wantsNewLetter = !letter;
+        toggleSignInPrompt(true);
+        return;
+      }
+      if (letter) {
+        writeModeLabel.textContent = 'Editing Letter';
+        inputId.value = letter.id;
+        inputRecipient.value = letter.recipient || '';
+        inputTitle.value = letter.title || '';
+        inputBody.value = letter.body || '';
+        inputRevisit.value = letter.revisitNote || '';
+        inputRemind.value = letter.remindOn || '';
+      } else {
+        writeModeLabel.textContent = 'New Letter';
+        letterForm.reset();
+        inputId.value = '';
+      }
+      updateWordCount();
+      inputRemind.min = !inputRemind.value || inputRemind.value >= dayFromNow(0) ? dayFromNow(0) : '';
+      switchView('write');
+      setTimeout(() => inputRecipient.focus(), 80);
+    }
+
+    inputBody.addEventListener('input', updateWordCount);
+
+    // ----- Save Letter (Draft or Ready) -----
+    async function saveLetter(targetStatus = null) {
+      if (!canWrite()) {
+        wantsNewLetter = false;
+        toggleSignInPrompt(true);
+        return;
+      }
+      if (!inputRecipient.value.trim() || !inputBody.value.trim()) {
+        showToast('Please enter a recipient and your letter.', 'error');
+        return;
+      }
+
+      const id = inputId.value.trim();
+      const now = new Date().toISOString();
+      const existing = id ? state.letters.find((l) => l.id === id) : null;
+      const status = targetStatus || (existing ? existing.status : 'draft');
+
+      const data = {
+        recipient: inputRecipient.value.trim(),
+        title: inputTitle.value.trim(),
+        body: inputBody.value.trim(),
+        revisitNote: inputRevisit.value.trim(),
+        remindOn: inputRemind.value,
+        status,
+        updatedAt: now
+      };
+
+      try {
+        if (state.usingFirebase && state.db && state.user) {
+          const colRef = collection(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'letters');
+          if (id) {
+            await updateDoc(doc(colRef, id), data);
+            showToast(targetStatus === 'ready' ? 'Marked as ready' : 'Letter updated', 'success');
+          } else {
+            data.createdAt = now;
+            await addDoc(colRef, data);
+            showToast(targetStatus === 'ready' ? 'Saved & marked ready' : 'Saved to your vault', 'success');
+          }
+        } else {
+          if (id && existing) {
+            Object.assign(existing, data);
+            showToast(targetStatus === 'ready' ? 'Marked as ready' : 'Letter updated', 'success');
+          } else {
+            state.letters.unshift({ id: 'local-' + Date.now(), createdAt: now, ...data });
+            showToast(targetStatus === 'ready' ? 'Saved & marked ready' : 'Saved to your vault', 'success');
+          }
+          saveLocalFallback();
+          renderVault();
+        }
+        switchView('vault');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not save letter. Please try again.', 'error');
+      }
+    }
+
+    letterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveLetter(null);
+    });
+
+    el('btn-mark-ready').addEventListener('click', () => {
+      saveLetter('ready');
+    });
+
+    // ----- Delete Letter -----
+    function openDeleteModal() {
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    }
+    function closeDeleteModal() {
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+
+    el('read-delete-btn').addEventListener('click', openDeleteModal);
+    el('delete-cancel').addEventListener('click', closeDeleteModal);
+    deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) closeDeleteModal(); });
+
+    el('delete-confirm').addEventListener('click', async () => {
+      const id = state.currentLetterId;
+      if (!id) return;
+      try {
+        if (state.usingFirebase && state.db && state.user) {
+          const ref = doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'letters', id);
+          await deleteDoc(ref);
+        } else {
+          state.letters = state.letters.filter((l) => l.id !== id);
+          saveLocalFallback();
+          renderVault();
+        }
+        closeDeleteModal();
+        showToast('Letter deleted from vault');
+        switchView('vault');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not delete letter.', 'error');
+      }
+    });
+
+    // ----- Send Letter Modal -----
+    function getCurrentLetter() {
+      return state.letters.find((l) => l.id === state.currentLetterId);
+    }
+
+    function formattedLetterText(letter) {
+      const header = letter.title ? `${letter.title}\n\nTo ${letter.recipient},\n\n` : `To ${letter.recipient},\n\n`;
+      return header + (letter.body || '');
+    }
+
+    async function markCurrentAsSent() {
+      const letter = getCurrentLetter();
+      if (!letter) return;
+      const sentAt = new Date().toISOString();
+      try {
+        if (state.usingFirebase && state.db && state.user) {
+          const ref = doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'letters', letter.id);
+          await updateDoc(ref, { status: 'sent', sentAt, updatedAt: sentAt });
+        } else {
+          letter.status = 'sent';
+          letter.sentAt = sentAt;
+          letter.updatedAt = sentAt;
+          saveLocalFallback();
+          renderVault();
+        }
+        openLetter(letter.id);
+        showToast('Marked as sent — copy kept in your vault', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not update status.', 'error');
+      }
+    }
+
+    function openSendModal() {
+      const letter = getCurrentLetter();
+      if (!letter) return;
+      sendModalRecipient.textContent = letter.recipient || 'Someone';
+      sendModal.classList.remove('hidden');
+      sendModal.classList.add('flex');
+    }
+    function closeSendModal() {
+      sendModal.classList.add('hidden');
+      sendModal.classList.remove('flex');
+    }
+
+    el('read-send-btn').addEventListener('click', openSendModal);
+    el('send-modal-close').addEventListener('click', closeSendModal);
+    sendModal.addEventListener('click', (e) => { if (e.target === sendModal) closeSendModal(); });
+
+    el('send-action-copy').addEventListener('click', async () => {
+      const letter = getCurrentLetter();
+      if (!letter) return;
+      copyTextToClipboard(formattedLetterText(letter));
+      closeSendModal();
+      await markCurrentAsSent();
+      showToast('Letter copied & marked as sent', 'success');
+    });
+
+    el('send-action-email').addEventListener('click', async () => {
+      const letter = getCurrentLetter();
+      if (!letter) return;
+      const subject = encodeURIComponent(letter.title || `A letter for ${letter.recipient}`);
+      const body = encodeURIComponent(letter.body || '');
+      window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+      closeSendModal();
+      await markCurrentAsSent();
+    });
+
+    el('send-action-whatsapp').addEventListener('click', async () => {
+      const letter = getCurrentLetter();
+      if (!letter) return;
+      const text = encodeURIComponent(formattedLetterText(letter));
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
+      closeSendModal();
+      await markCurrentAsSent();
+    });
+
+    el('send-action-native').addEventListener('click', async () => {
+      const letter = getCurrentLetter();
+      if (!letter) return;
+      const text = formattedLetterText(letter);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: letter.title || `A letter for ${letter.recipient}`,
+            text
+          });
+          closeSendModal();
+          await markCurrentAsSent();
+        } catch (_) {
+          // User dismissed share sheet
+        }
+      } else {
+        copyTextToClipboard(text);
+        closeSendModal();
+        await markCurrentAsSent();
+        showToast('Share sheet unavailable — letter copied & marked as sent', 'success');
+      }
+    });
+
+    el('send-action-mark-only').addEventListener('click', async () => {
+      closeSendModal();
+      await markCurrentAsSent();
+    });
+
+    // ----- Navigation, Filters & Search Events -----
+    el('nav-brand').addEventListener('click', () => switchView('vault'));
+    el('nav-vault').addEventListener('click', () => switchView('vault'));
+    el('nav-write').addEventListener('click', () => openWrite());
+    el('empty-write-btn').addEventListener('click', () => openWrite());
+    el('write-back-btn').addEventListener('click', () => switchView('vault'));
+    el('write-cancel-btn').addEventListener('click', () => switchView('vault'));
+    el('read-back-btn').addEventListener('click', () => switchView('vault'));
+    el('read-edit-btn').addEventListener('click', () => {
+      const letter = getCurrentLetter();
+      if (letter) openWrite(letter);
+    });
+
+    // Footer links
+    el('footer-nav-vault').addEventListener('click', () => switchView('vault'));
+    el('footer-about').addEventListener('click', () => switchView('about'));
+    el('about-back-btn').addEventListener('click', () => switchView('vault'));
+    el('about-write-btn').addEventListener('click', () => openWrite());
+    el('footer-back-top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value || '';
+      renderVault();
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter || 'all';
+        updateFilterUI();
+        renderVault();
+      });
+    });
+
+    // ----- Firebase Auth UI & Google Login -----
+    function updateAuthUI(user) {
+      const isGoogleUser = Boolean(user && !user.isAnonymous);
+      if (isGoogleUser) {
+        googleSignInBtn.classList.add('hidden');
+        userMenuWrap.classList.remove('hidden');
+        const info = user.providerData.find((p) => p.providerId === 'google.com') || {};
+        const name = user.displayName || info.displayName || (user.email ? user.email.split('@')[0] : 'Account');
+        const initial = encodeURIComponent((name[0] || 'U').toUpperCase());
+        const fallbackAvatar = `https://placehold.co/64x64/9E5A47/FFFFFF?text=${initial}`;
+        userAvatar.src = user.photoURL || info.photoURL || fallbackAvatar;
+        userAvatar.onerror = () => { userAvatar.onerror = null; userAvatar.src = fallbackAvatar; };
+        userDisplayName.textContent = name;
+        dropdownUserName.textContent = name;
+        dropdownUserEmail.textContent = user.email || info.email || '';
+        syncText.textContent = `Synced privately as ${name}`;
+      } else {
+        userMenuWrap.classList.add('hidden');
+        userDropdown.classList.add('hidden');
+        userMenuBtn.setAttribute('aria-expanded', 'false');
+        googleSignInBtn.classList.remove('hidden');
+      }
+    }
+
+    function toggleUserDropdown(forceClose = false) {
+      const willOpen = forceClose ? false : userDropdown.classList.contains('hidden');
+      if (willOpen) {
+        userDropdown.classList.remove('hidden');
+        userMenuBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        userDropdown.classList.add('hidden');
+        userMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    userMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleUserDropdown();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!userMenuWrap.contains(e.target)) {
+        toggleUserDropdown(true);
+      }
+    });
+
+    // Copy letters written before Google sign-in into the signed-in vault
+    async function moveLetters(uid, letters) {
+      for (const { id, ...data } of letters) {
+        await setDoc(doc(state.db, 'artifacts', state.appId, 'users', uid, 'letters', id), data);
+      }
+    }
+
+    const AUTH_ERRORS = {
+      'auth/unauthorized-domain': 'This web address isn’t authorised for sign-in yet.',
+      'auth/operation-not-allowed': 'Google sign-in isn’t switched on in Firebase yet.',
+      'auth/popup-blocked': 'Please allow pop-ups for this site, then try again.',
+      'auth/operation-not-supported-in-this-environment': 'Open the site over http or https to sign in.'
+    };
+
+    googleSignInBtn.addEventListener('click', async () => {
+      if (!state.auth) {
+        showToast('Sign-in is unavailable right now. Please try again later.', 'error');
+        return;
+      }
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      // Read these before signing in, because signing in replaces state.letters
+      let local = [];
+      try { local = JSON.parse(localStorage.getItem(LS_LETTERS_KEY)) || []; } catch (_) {}
+      const current = state.auth.currentUser;
+      const guestLetters = current?.isAnonymous ? [...state.letters] : [];
+
+      try {
+        let user;
+        let carry = local;
+        if (current?.isAnonymous) {
+          try {
+            // Upgrades the guest account, so its cloud letters stay put
+            user = (await linkWithPopup(current, provider)).user;
+            await user.getIdToken(true); // so the database rules see the Google account
+            updateAuthUI(user);
+          } catch (err) {
+            if (err.code !== 'auth/credential-already-in-use') throw err;
+            // Returning user: sign into the existing account and bring guest letters along
+            const credential = GoogleAuthProvider.credentialFromError(err);
+            user = (await signInWithCredential(state.auth, credential)).user;
+            carry = [...local, ...guestLetters];
+          }
+        } else {
+          user = (await signInWithPopup(state.auth, provider)).user;
+        }
+        if (wantsNewLetter) {
+          wantsNewLetter = false;
+          openWrite();
+        }
+        try {
+          await moveLetters(user.uid, carry);
+          localStorage.removeItem(LS_LETTERS_KEY);
+          showToast('Signed in with Google', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Signed in, but some older letters could not be moved.', 'error');
+        }
+      } catch (err) {
+        console.warn('Google sign-in:', err.code || err);
+        if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
+        showToast(AUTH_ERRORS[err.code] || `Google sign-in failed (${err.code || 'unknown'})`, 'error');
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      toggleUserDropdown(true);
+      if (!state.auth) return;
+      try {
+        await signOut(state.auth);
+        state.letters = [];
+        loadLocalFallback();
+        renderVault();
+        showToast('Signed out of Google');
+      } catch (err) {
+        console.error('Sign out error:', err);
+        showToast('Could not sign out. Please try again.', 'error');
+      }
+    });
+
+    // ----- Firebase Subscriptions -----
+    function detachListeners() {
+      if (typeof state.unsubLetters === 'function') { state.unsubLetters(); state.unsubLetters = null; }
+    }
+
+    function attachFirestoreListeners(user) {
+      detachListeners();
+      if (!state.db || !user) return;
+
+      const privateCol = collection(state.db, 'artifacts', state.appId, 'users', user.uid, 'letters');
+      state.unsubLetters = onSnapshot(
+        privateCol,
+        (snap) => {
+          state.letters = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderVault();
+        },
+        (err) => {
+          console.error('Vault sync error:', err);
+        }
+      );
+
+    }
+
+    // ----- Firebase Init with Graceful Local Fallback -----
+    async function initStorage() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('Firebase config not provided');
+        }
+        const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(config);
+        state.db = getFirestore(app);
+        state.auth = getAuth(app);
+
+        onAuthStateChanged(state.auth, (user) => {
+          state.user = user;
+          updateAuthUI(user);
+
+          if (user) {
+            state.usingFirebase = true;
+            syncDot.className = 'w-1.5 h-1.5 rounded-full bg-accent-sage';
+            syncText.textContent = user.isAnonymous
+              ? 'Sign in with Google to write letters'
+              : `Synced privately as ${user.displayName || user.email || 'Google user'}`;
+            attachFirestoreListeners(user);
+            updatePresence();
+          } else {
+            detachListeners();
+            el('online-wrap').classList.add('hidden');
+            state.usingFirebase = false;
+            loadLocalFallback();
+            syncDot.className = 'w-1.5 h-1.5 rounded-full bg-accent-clay';
+            syncText.textContent = 'Sign in with Google to write letters';
+            renderVault();
+          }
+        });
+
+        await state.auth.authStateReady();
+        if (!state.auth.currentUser) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(state.auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(state.auth);
+          }
+        }
+      } catch (_) {
+        // Graceful fallback to localStorage / in-memory
+        detachListeners();
+        state.usingFirebase = false;
+        updateAuthUI(null);
+        loadLocalFallback();
+        syncDot.className = 'w-1.5 h-1.5 rounded-full bg-accent-clay';
+        syncText.textContent = 'Sign in with Google to write letters';
+        renderVault();
+      }
+    }
+
+    // ----- Live visitor count -----
+    async function updatePresence() {
+      const user = state.auth?.currentUser;
+      const wrap = el('online-wrap');
+      if (!user || document.hidden) return;
+      try {
+        const col = collection(state.db, 'artifacts', state.appId, 'presence');
+        await setDoc(doc(col, user.uid), { lastSeen: serverTimestamp() });
+        const recent = query(col, where('lastSeen', '>', new Date(Date.now() - 150000)));
+        const n = (await getCountFromServer(recent)).data().count;
+        if (!n) return;
+        el('online-text').textContent = n === 1 ? '1 person here right now' : `${n} people here right now`;
+        wrap.classList.remove('hidden');
+      } catch (err) {
+        wrap.classList.add('hidden');
+        console.warn('Visitor count unavailable:', err.code || err);
+      }
+    }
+    setInterval(updatePresence, 60000);
+    document.addEventListener('visibilitychange', updatePresence);
+
+    // ----- Boot -----
+    initTheme();
+    updateFilterUI();
+    updateNavHighlight('vault');
+    initStorage();
+  </script>
+  <script>
+  (function initFestiveSnow() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const canvas = document.getElementById('snow-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    const count = Math.min(80, Math.floor(width / 18)); // gentle density
+
+    const flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.2 + 0.8,
+      speed: Math.random() * 0.7 + 0.35,
+      drift: Math.random() * 0.5 - 0.25,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpeed: Math.random() * 0.015 + 0.005,
+      alpha: Math.random() * 0.45 + 0.25
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      const isDark = document.documentElement.classList.contains('dark');
+      const color = isDark ? '237, 230, 218' : '158, 146, 132'; // matches paper-darkInk / warm muted paper tone
+
+      for (const f of flakes) {
+        f.wobble += f.wobbleSpeed;
+        f.y += f.speed;
+        f.x += f.drift + Math.sin(f.wobble) * 0.35;
+
+        if (f.y > height + 5) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 5) f.x = -5;
+        if (f.x < -5) f.x = width + 5;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${color}, ${f.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    draw();
+  })();
+</script>
+</body>
+</html>
