@@ -113,6 +113,22 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
     html.dark input[type="date"] { color-scheme: dark; }
+
+    .mb-share { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin:24px 0 28px; padding:16px; border:1px solid #E5DCCB; border-radius:16px; background:#FFFDF8; }
+    .mb-share input { display:block; margin-top:6px; padding:8px 10px; border:1px solid #E5DCCB; border-radius:8px; background:transparent; }
+    .mb-card { position:relative; overflow:hidden; border:1px solid #E5DCCB; border-radius:14px; background:#FFFDF8; box-shadow:0 10px 24px -14px rgba(44,38,32,.3); overflow-wrap:anywhere; }
+    .mb-envelope { text-align:center; padding:100px 20px 22px; }
+    .mb-flap { position:absolute; inset:0 0 auto; height:74px; background:#EDE3CF; clip-path:polygon(0 0,100% 0,50% 100%); }
+    .mb-seal { position:absolute; top:50px; left:calc(50% - 22px); width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#9E5A47; color:#FFFDF8; box-shadow:inset 0 0 0 4px rgba(255,253,248,.18); }
+    .mb-sheet { padding:20px 22px; border-top:4px solid #4F6D5C; }
+    html.dark .mb-share, html.dark .mb-card { background:#221E1A; border-color:#38312A; }
+    html.dark .mb-sheet { border-top-color:#4F6D5C; }
+    html.dark .mb-share input { border-color:#38312A; }
+    html.dark .mb-flap { background:#322B24; }
+    .mb-count { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#9E5A47; color:#fff; font-size:11px; font-weight:600; }
+    .mb-count:empty { display:none; }
+    #mailbox-form { position:relative; overflow:hidden; }
+    #mailbox-form::before { content:""; position:absolute; inset:0 0 auto; height:6px; background:repeating-linear-gradient(115deg,#9E5A47 0 14px,transparent 14px 22px,#4F6D5C 22px 36px,transparent 36px 44px); }
   </style>
 </head>
 <body class="min-h-screen bg-paper-light dark:bg-paper-dark text-paper-ink dark:text-paper-darkInk font-sans transition-colors duration-300 antialiased">
@@ -232,7 +248,6 @@
 
         <nav class="flex items-center gap-1.5 sm:gap-2">
           <button id="nav-vault" class="px-3 sm:px-3.5 py-2 text-xs sm:text-sm rounded-xl font-medium transition">Vault</button>
-          <button id="nav-about" class="px-3 sm:px-3.5 py-2 text-xs sm:text-sm rounded-xl font-medium text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">About</button>
           <button id="nav-write" aria-label="Write a letter" class="px-2.5 sm:px-4 py-2 text-xs sm:text-sm rounded-xl font-medium bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition inline-flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span class="hidden sm:inline">Write Letter</span>
@@ -260,7 +275,7 @@
             <div id="user-menu-wrap" class="hidden relative">
               <button id="user-menu-btn" type="button" class="flex items-center gap-2 p-1 pr-2 rounded-xl border border-paper-line dark:border-paper-darkLine bg-paper-card dark:bg-paper-darkCard hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition" aria-haspopup="true" aria-expanded="false">
                 <img id="user-avatar" src="https://placehold.co/64x64/9E5A47/FFFFFF?text=U" alt="User avatar" onerror="this.onerror=null;this.src='https://placehold.co/64x64/9E5A47/FFFFFF?text=U';" class="w-7 h-7 rounded-lg object-cover border border-paper-line/60 dark:border-paper-darkLine/60" />
-                <span id="user-display-name" class="hidden md:inline text-xs font-medium max-w-[110px] truncate">Account</span>
+                <span id="user-display-name" class="hidden md:inline text-xs font-medium max-w-[110px] truncate">Account</span><span class="mb-count"></span>
                 <svg class="w-3.5 h-3.5 text-paper-muted dark:text-paper-darkMuted hidden sm:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </button>
 
@@ -269,6 +284,10 @@
                   <div id="dropdown-user-name" class="text-sm font-medium truncate">Signed in</div>
                   <div id="dropdown-user-email" class="text-xs text-paper-muted dark:text-paper-darkMuted truncate"></div>
                 </div>
+                <button id="open-inbox-btn" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs sm:text-sm rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition text-left">
+                  <svg class="w-4 h-4 shrink-0 text-accent-clay" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                  <span class="flex-1">Mailbox Notes</span><span class="mb-count"></span>
+                </button>
                 <button id="copy-mailbox-btn" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs sm:text-sm rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition text-left">
                   <svg class="w-4 h-4 shrink-0 text-accent-clay" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                   <span>Copy Mailbox Link</span>
@@ -331,28 +350,24 @@
             Write your first letter
           </button>
         </div>
+      </section>
 
-        <!-- Shared Mailbox Drops Section (Visible when signed in with Google) -->
-        <div id="mailbox-drops-section" class="hidden mt-14 pt-8 border-t border-paper-line/80 dark:border-paper-darkLine/80">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-            <div>
-              <h2 class="font-display text-2xl font-medium">Mailbox Notes</h2>
-              <p class="text-xs sm:text-sm text-paper-muted dark:text-paper-darkMuted mt-1">
-                Sealed time-capsule notes friends leave using your shareable link.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <label for="mailbox-unlock-input" class="text-xs text-paper-muted dark:text-paper-darkMuted">Unlock date:</label>
-              <input id="mailbox-unlock-input" type="date" value="2027-01-01" class="px-2.5 py-1.5 text-xs rounded-lg bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine" />
-              <button id="share-mailbox-link-btn" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-xl border border-accent-clay/40 text-accent-clay bg-accent-clay/5 hover:bg-accent-clay/15 transition">
-                Copy Share Link
-              </button>
-            </div>
-          </div>
-          <div id="mailbox-drops-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-          <p id="mailbox-drops-empty" class="text-xs text-paper-muted dark:text-paper-darkMuted italic">
-            No mailbox notes yet. Copy your share link and drop it on your story!
-          </p>
+      <!-- MAILBOX NOTES (opened from the account menu) -->
+      <section id="view-inbox" class="hidden animate-fade-up max-w-3xl mx-auto">
+        <button id="inbox-back-btn" type="button" class="text-sm mb-5 text-paper-muted dark:text-paper-darkMuted hover:text-accent-clay">‹ Back to Vault</button>
+        <h2 class="font-display text-3xl sm:text-4xl font-medium">Mailbox Notes</h2>
+        <p class="text-sm mt-2 text-paper-muted dark:text-paper-darkMuted">Sealed time-capsule notes friends leave using your shareable link.</p>
+        <div class="mb-share">
+          <label for="mailbox-unlock-input" class="text-sm font-medium">Seal notes from this link until
+            <input id="mailbox-unlock-input" type="date" />
+          </label>
+          <button id="share-mailbox-link-btn" type="button" class="px-4 py-2.5 text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition">Copy Share Link</button>
+        </div>
+        <p id="mailbox-summary" class="text-sm font-medium mb-4"></p>
+        <div id="mailbox-drops-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start"></div>
+        <div id="mailbox-drops-empty" class="hidden text-center py-14 px-4 rounded-2xl border border-dashed border-paper-line dark:border-paper-darkLine">
+          <h3 class="font-display text-xl mb-1">No mailbox notes yet</h3>
+          <p class="text-sm text-paper-muted dark:text-paper-darkMuted">Copy your share link and drop it on your story!</p>
         </div>
       </section>
 
@@ -680,7 +695,12 @@
     // ----- Mailbox Link Params -----
     const mailboxParams = new URLSearchParams(window.location.search);
     const mailboxOwnerUid = mailboxParams.get('mailbox');
-    const mailboxUnlockDate = mailboxParams.get('unlock') || '2027-01-01';
+    const nextNewYear = () => `${new Date().getFullYear() + 1}-01-01`;
+    // A link with no date, or one that has passed, seals until the next New Year
+    const linkDate = mailboxParams.get('unlock');
+    const mailboxUnlockDate = linkDate > dayFromNow(0) ? linkDate : nextNewYear();
+    document.getElementById('mailbox-unlock-input').value = nextNewYear();
+    document.getElementById('mailbox-unlock-input').min = dayFromNow(1);
 
     // ----- App State -----
     const state = {
@@ -853,9 +873,11 @@
       viewRead.classList.add('hidden');
       viewAbout.classList.add('hidden');
       viewMailbox.classList.add('hidden');
+      el('view-inbox').classList.add('hidden');
 
       if (name === 'about') viewAbout.classList.remove('hidden');
       if (name === 'mailbox') viewMailbox.classList.remove('hidden');
+      if (name === 'inbox') { el('view-inbox').classList.remove('hidden'); renderMailboxDrops(); }
       if (name === 'vault') { viewVault.classList.remove('hidden'); renderVault(); }
       if (name === 'write') viewWrite.classList.remove('hidden');
       if (name === 'read') viewRead.classList.remove('hidden');
@@ -868,14 +890,7 @@
       const active = ['bg-paper-card', 'dark:bg-paper-darkCard', 'border', 'border-paper-line', 'dark:border-paper-darkLine', 'shadow-sm', 'text-paper-ink', 'dark:text-paper-darkInk'];
       const idle = ['text-paper-muted', 'dark:text-paper-darkMuted'];
       el('nav-vault').classList.remove(...active, ...idle);
-      el('nav-about').classList.remove(...active, ...idle);
-      if (name === 'about') {
-        el('nav-about').classList.add(...active);
-        el('nav-vault').classList.add(...idle);
-      } else {
-        el('nav-vault').classList.add(...active);
-        el('nav-about').classList.add(...idle);
-      }
+      el('nav-vault').classList.add(...(name === 'about' || name === 'inbox' ? idle : active));
     }
 
     function updateFilterUI() {
@@ -995,51 +1010,38 @@
 
     // ----- Render Mailbox Drops -----
     function renderMailboxDrops() {
-      const section = el('mailbox-drops-section');
-      const grid = el('mailbox-drops-grid');
-      const empty = el('mailbox-drops-empty');
+      const drops = canWrite() ? [...state.mailboxDrops].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)) : [];
+      document.querySelectorAll('.mb-count').forEach((n) => { n.textContent = drops.length || ''; });
       if (!canWrite()) {
-        section.classList.add('hidden');
+        if (!el('view-inbox').classList.contains('hidden')) switchView('vault');
         return;
       }
-      section.classList.remove('hidden');
-      grid.innerHTML = '';
-
       const today = dayFromNow(0);
-      const sorted = [...state.mailboxDrops].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-
-      if (sorted.length === 0) {
-        empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-
-      sorted.forEach((drop) => {
-        const isLocked = Boolean(drop.sealedUntil) && drop.sealedUntil > today;
-        const card = document.createElement('div');
-        card.className = 'rounded-2xl border border-paper-line dark:border-paper-darkLine bg-paper-card dark:bg-paper-darkCard p-5 shadow-envelope';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${isLocked ? 'bg-accent-clay/12 text-accent-clay' : 'bg-accent-sage/15 text-accent-sage'}">
-              ${isLocked ? `Sealed until ${formatDate(drop.sealedUntil + 'T00:00')}` : 'Unlocked'}
-            </span>
-            <span class="text-xs text-paper-muted dark:text-paper-darkMuted">${formatDate(drop.createdAt)}</span>
-          </div>
-          <div class="font-display text-lg mb-1.5">From <span class="italic">${escapeHtml(drop.from || 'Anonymous')}</span></div>
-          ${isLocked
-            ? `<p class="text-xs text-paper-muted dark:text-paper-darkMuted italic">This note stays sealed until its unlock date.</p>`
-            : `<p class="font-serif text-sm text-paper-ink/90 dark:text-paper-darkInk/90 whitespace-pre-wrap leading-relaxed">${escapeHtml(drop.body || '')}</p>`
-          }
-        `;
-        grid.appendChild(card);
-      });
+      const isLocked = (d) => Boolean(d.sealedUntil) && d.sealedUntil > today;
+      const sealed = drops.filter(isLocked).length;
+      const muted = 'text-xs text-paper-muted dark:text-paper-darkMuted';
+      el('mailbox-summary').textContent = drops.length ? `${drops.length - sealed} ready to read, ${sealed} still sealed` : '';
+      el('mailbox-drops-empty').classList.toggle('hidden', drops.length > 0);
+      el('mailbox-drops-grid').innerHTML = drops.map((d) => {
+        const from = `<h3 class="font-display text-xl">From <span class="italic">${escapeHtml(d.from || 'Anonymous')}</span></h3>`;
+        const got = `<p class="${muted}">Received ${formatDate(d.createdAt)}</p>`;
+        if (!isLocked(d)) return `<article class="mb-card mb-sheet">${from}${got}<p class="mt-4 font-serif text-base leading-[1.85] whitespace-pre-wrap">${escapeHtml(d.body || '')}</p></article>`;
+        const days = Math.round((new Date(d.sealedUntil + 'T00:00') - new Date().setHours(0, 0, 0, 0)) / 864e5);
+        return `<article class="mb-card mb-envelope"><div class="mb-flap"></div>
+          <div class="mb-seal"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3M5 11h14v9H5z"/></svg></div>
+          ${from}<p class="text-sm font-semibold my-1">Opens in ${days} day${days === 1 ? '' : 's'}</p>
+          <p class="${muted}">Sealed until ${formatDate(d.sealedUntil + 'T00:00')}</p>${got}</article>`;
+      }).join('');
     }
+
 
     // ----- Shareable Mailbox Link Helpers -----
     function getShareMailboxLink() {
       const uid = state.auth?.currentUser?.uid;
       if (!uid) return '';
-      const unlockDate = el('mailbox-unlock-input')?.value || '2027-01-01';
+      const input = el('mailbox-unlock-input');
+      if (!(input.value > dayFromNow(0))) input.value = nextNewYear();
+      const unlockDate = input.value;
       const url = new URL(window.location.href);
       url.search = `?mailbox=${encodeURIComponent(uid)}&unlock=${encodeURIComponent(unlockDate)}`;
       return url.toString();
@@ -1057,6 +1059,8 @@
       toggleUserDropdown(true);
       copyMailboxLink();
     });
+    el('open-inbox-btn').addEventListener('click', () => { toggleUserDropdown(true); switchView('inbox'); });
+    el('inbox-back-btn').addEventListener('click', () => switchView('vault'));
     el('share-mailbox-link-btn')?.addEventListener('click', copyMailboxLink);
 
     el('mailbox-back-btn')?.addEventListener('click', () => {
@@ -1392,7 +1396,6 @@
     // ----- Navigation, Filters & Search Events -----
     el('nav-brand').addEventListener('click', () => switchView('vault'));
     el('nav-vault').addEventListener('click', () => switchView('vault'));
-    el('nav-about').addEventListener('click', () => switchView('about'));
     el('nav-write').addEventListener('click', () => openWrite());
     el('empty-write-btn').addEventListener('click', () => openWrite());
     el('write-back-btn').addEventListener('click', () => switchView('vault'));
