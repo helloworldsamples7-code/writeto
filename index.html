@@ -691,16 +691,26 @@
     // ----- Storage Keys for Local Fallback -----
     const LS_LETTERS_KEY = 'unsent_vault_letters_v2';
     const LS_THEME_KEY = 'unsent_theme';
+    const LS_UNLOCK_KEY = 'unsent_mailbox_unlock_date';
 
     // ----- Mailbox Link Params -----
     const mailboxParams = new URLSearchParams(window.location.search);
     const mailboxOwnerUid = mailboxParams.get('mailbox');
     const nextNewYear = () => `${new Date().getFullYear() + 1}-01-01`;
-    // A link with no date, or one that has passed, seals until the next New Year
+    const isValidDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+    // Use the exact date from the URL if provided (valid YYYY-MM-DD), otherwise default to next New Year
     const linkDate = mailboxParams.get('unlock');
-    const mailboxUnlockDate = linkDate > dayFromNow(0) ? linkDate : nextNewYear();
-    document.getElementById('mailbox-unlock-input').value = nextNewYear();
-    document.getElementById('mailbox-unlock-input').min = dayFromNow(1);
+    const mailboxUnlockDate = isValidDate(linkDate) ? linkDate : nextNewYear();
+
+    const unlockInput = document.getElementById('mailbox-unlock-input');
+    const savedUnlockDate = localStorage.getItem(LS_UNLOCK_KEY);
+    unlockInput.value = isValidDate(savedUnlockDate) ? savedUnlockDate : nextNewYear();
+    unlockInput.min = dayFromNow(1);
+    unlockInput.addEventListener('change', () => {
+      if (isValidDate(unlockInput.value)) {
+        localStorage.setItem(LS_UNLOCK_KEY, unlockInput.value);
+      }
+    });
 
     // ----- App State -----
     const state = {
@@ -717,6 +727,10 @@
       unsubLetters: null,
       unsubDrops: null,
     };
+
+    const isOwnMailbox = () => Boolean(
+      mailboxOwnerUid && state.auth?.currentUser?.uid === mailboxOwnerUid
+    );
 
     // ----- DOM Helpers -----
     const el = (id) => document.getElementById(id);
@@ -1040,8 +1054,11 @@
       const uid = state.auth?.currentUser?.uid;
       if (!uid) return '';
       const input = el('mailbox-unlock-input');
-      if (!(input.value > dayFromNow(0))) input.value = nextNewYear();
       const unlockDate = input.value;
+      if (!unlockDate) {
+        showToast('Please pick an unlock date first.', 'error');
+        return '';
+      }
       const url = new URL(window.location.href);
       url.search = `?mailbox=${encodeURIComponent(uid)}&unlock=${encodeURIComponent(unlockDate)}`;
       return url.toString();
@@ -1072,6 +1089,10 @@
       e.preventDefault();
       if (!state.db || !mailboxOwnerUid) {
         showToast('Missing mailbox link.', 'error');
+        return;
+      }
+      if (isOwnMailbox()) {
+        showToast("You can't drop a note into your own mailbox.", 'error');
         return;
       }
       const body = el('mailbox-body').value.trim();
@@ -1610,6 +1631,12 @@
               : `Synced privately as ${user.displayName || user.email || 'Google user'}`;
             attachFirestoreListeners(user);
             updatePresence();
+
+            if (isOwnMailbox() && !viewMailbox.classList.contains('hidden')) {
+              showToast("You can't send a mailbox note to yourself.", 'error');
+              history.replaceState({}, '', window.location.pathname);
+              switchView('inbox');
+            }
           } else {
             detachListeners();
             el('online-wrap').classList.add('hidden');
@@ -1631,8 +1658,14 @@
         }
 
         if (mailboxOwnerUid) {
-          el('mailbox-unlock-label').textContent = `Unlocks ${formatDate(mailboxUnlockDate + 'T00:00')}`;
-          switchView('mailbox');
+          if (isOwnMailbox()) {
+            showToast("You can't send a mailbox note to yourself.", 'error');
+            history.replaceState({}, '', window.location.pathname);
+            switchView('inbox');
+          } else {
+            el('mailbox-unlock-label').textContent = `Unlocks ${formatDate(mailboxUnlockDate + 'T00:00')}`;
+            switchView('mailbox');
+          }
         }
       } catch (_) {
         detachListeners();
