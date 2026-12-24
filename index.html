@@ -108,8 +108,8 @@
       #read-send-btn:hover svg { transform: translate(3px, -4px) rotate(12deg); }
       [id^="send-action-"]:hover span svg { transform: scale(1.2) rotate(-6deg); }
       #theme-toggle:hover svg { transform: rotate(25deg); }
-      #btn-save-vault, #btn-mark-ready, #empty-write-btn { transition: transform .2s, box-shadow .2s, background-color .2s; }
-      #btn-save-vault:hover, #btn-mark-ready:hover, #empty-write-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgba(135,75,58,.55); }
+      #btn-save-vault, #btn-mark-ready, #empty-write-btn, #about-write-btn { transition: transform .2s, box-shadow .2s, background-color .2s; }
+      #btn-save-vault:hover, #btn-mark-ready:hover, #empty-write-btn:hover, #about-write-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -8px rgba(135,75,58,.55); }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
     html.dark input[type="date"] { color-scheme: dark; }
@@ -117,7 +117,8 @@
 </head>
 <body class="min-h-screen bg-paper-light dark:bg-paper-dark text-paper-ink dark:text-paper-darkInk font-sans transition-colors duration-300 antialiased">
   <!-- Festive Snow Canvas -->
-<canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-20" aria-hidden="true"></canvas>
+  <canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-20" aria-hidden="true"></canvas>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
     <div id="toast-inner" class="px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border backdrop-blur-md bg-paper-ink text-paper-light border-paper-ink/20 dark:bg-paper-darkCard dark:text-paper-darkInk dark:border-paper-darkLine"></div>
@@ -231,6 +232,7 @@
 
         <nav class="flex items-center gap-1.5 sm:gap-2">
           <button id="nav-vault" class="px-3 sm:px-3.5 py-2 text-xs sm:text-sm rounded-xl font-medium transition">Vault</button>
+          <button id="nav-about" class="px-3 sm:px-3.5 py-2 text-xs sm:text-sm rounded-xl font-medium text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">About</button>
           <button id="nav-write" aria-label="Write a letter" class="px-2.5 sm:px-4 py-2 text-xs sm:text-sm rounded-xl font-medium bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition inline-flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span class="hidden sm:inline">Write Letter</span>
@@ -267,6 +269,10 @@
                   <div id="dropdown-user-name" class="text-sm font-medium truncate">Signed in</div>
                   <div id="dropdown-user-email" class="text-xs text-paper-muted dark:text-paper-darkMuted truncate"></div>
                 </div>
+                <button id="copy-mailbox-btn" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs sm:text-sm rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition text-left">
+                  <svg class="w-4 h-4 shrink-0 text-accent-clay" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                  <span>Copy Mailbox Link</span>
+                </button>
                 <button id="signout-btn" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs sm:text-sm rounded-xl text-red-700 dark:text-red-400 hover:bg-red-500/10 transition text-left">
                   <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                   <span>Sign out</span>
@@ -325,9 +331,32 @@
             Write your first letter
           </button>
         </div>
+
+        <!-- Shared Mailbox Drops Section (Visible when signed in with Google) -->
+        <div id="mailbox-drops-section" class="hidden mt-14 pt-8 border-t border-paper-line/80 dark:border-paper-darkLine/80">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 class="font-display text-2xl font-medium">Mailbox Notes</h2>
+              <p class="text-xs sm:text-sm text-paper-muted dark:text-paper-darkMuted mt-1">
+                Sealed time-capsule notes friends leave using your shareable link.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="mailbox-unlock-input" class="text-xs text-paper-muted dark:text-paper-darkMuted">Unlock date:</label>
+              <input id="mailbox-unlock-input" type="date" value="2027-01-01" class="px-2.5 py-1.5 text-xs rounded-lg bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine" />
+              <button id="share-mailbox-link-btn" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-xl border border-accent-clay/40 text-accent-clay bg-accent-clay/5 hover:bg-accent-clay/15 transition">
+                Copy Share Link
+              </button>
+            </div>
+          </div>
+          <div id="mailbox-drops-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <p id="mailbox-drops-empty" class="text-xs text-paper-muted dark:text-paper-darkMuted italic">
+            No mailbox notes yet. Copy your share link and drop it on your story!
+          </p>
+        </div>
       </section>
 
-      <!-- VIEW 2: WRITE / EDIT LETTER (Clean & Minimal — No Context/Mood/Tag Selectors) -->
+      <!-- VIEW 2: WRITE / EDIT LETTER -->
       <section id="view-write" class="hidden animate-fade-up max-w-3xl mx-auto">
         <div class="flex items-center justify-between mb-6">
           <button id="write-back-btn" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
@@ -444,119 +473,156 @@
         </article>
       </section>
 
-<!-- VIEW 4: ABOUT / STORY PAGE -->
-<section id="view-about" class="hidden animate-fade-up max-w-3xl mx-auto">
-  <!-- Top Bar -->
-  <div class="flex items-center justify-between mb-6">
-    <button id="about-back-btn" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-      Back to Vault
-    </button>
-    <span class="text-xs text-paper-muted dark:text-paper-darkMuted">About WriteTo</span>
-  </div>
-
-  <!-- Main Editorial Card -->
-  <article class="letter-crease bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-7 sm:p-12 shadow-paper dark:shadow-paper-dark space-y-10">
-
-    <!-- Hero / Origin -->
-    <div class="text-center max-w-xl mx-auto pb-8 border-b border-paper-line/80 dark:border-paper-darkLine/80">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-clay/10 text-accent-clay text-xs font-medium mb-4">
-        Why this exists
-      </div>
-      <h1 class="font-display text-3xl sm:text-4xl font-medium leading-tight mb-4">
-        Some words aren't meant to be sent right away.
-      </h1>
-      <p class="font-serif text-base sm:text-lg leading-[1.85] text-paper-muted dark:text-paper-darkMuted">
-        WriteTo is a quiet digital desk for the letters sitting in your head—the ones you want to remember exactly as they felt tonight, without the pressure of hitting send.
-      </p>
-    </div>
-
-    <!-- Story Section (Edit freely) -->
-    <div class="space-y-4">
-      <h2 class="font-display text-2xl font-medium">The story behind the vault</h2>
-      <p class="font-serif text-base leading-[1.85] text-paper-ink/90 dark:text-paper-darkInk/90">
-        Most apps push you to broadcast everything instantly or bury your thoughts inside cold note-taking folders and random .txt files. WriteTo started from a simpler thought: what if you had a place that felt like folded stationery in a desk drawer—somewhere honest words could wait until the timing felt right?
-      </p>
-      <p class="font-serif text-base leading-[1.85] text-paper-ink/90 dark:text-paper-darkInk/90">
-        Maybe you send the letter next week. Maybe you revisit it six months from now and smile at how differently you feel. Either way, it won't get lost.
-      </p>
-    </div>
-
-    <!-- 3-Step Flow -->
-    <div class="pt-4">
-      <h2 class="font-display text-2xl font-medium mb-5">How it works</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
-          <span class="text-xs font-medium text-accent-clay block mb-1.5">01 · Draft</span>
-          <h3 class="font-display text-lg mb-1">Write without pressure</h3>
-          <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
-            No feeds, no likes, no read receipts. Just a blank page and the person you're thinking of.
-          </p>
+      <!-- VIEW 4: ABOUT / STORY PAGE -->
+      <section id="view-about" class="hidden animate-fade-up max-w-3xl mx-auto">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between mb-6">
+          <button id="about-back-btn" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Back to Vault
+          </button>
+          <span class="text-xs text-paper-muted dark:text-paper-darkMuted">About WriteTo</span>
         </div>
-        <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
-          <span class="text-xs font-medium text-accent-sage block mb-1.5">02 · Hold</span>
-          <h3 class="font-display text-lg mb-1">Keep it safe</h3>
-          <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
-            Add a revisit note or a gentle date reminder. Letters stay privately synced to your account.
-          </p>
+
+        <!-- Main Editorial Card -->
+        <article class="letter-crease bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-7 sm:p-12 shadow-paper dark:shadow-paper-dark space-y-10">
+
+          <!-- Hero / Origin -->
+          <div class="text-center max-w-xl mx-auto pb-8 border-b border-paper-line/80 dark:border-paper-darkLine/80">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-clay/10 text-accent-clay text-xs font-medium mb-4">
+              Why this exists
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl font-medium leading-tight mb-4">
+              Some words aren't meant to be sent right away.
+            </h1>
+            <p class="font-serif text-base sm:text-lg leading-[1.85] text-paper-muted dark:text-paper-darkMuted">
+              WriteTo is a quiet digital desk for the letters sitting in your head—the ones you want to remember exactly as they felt tonight, without the pressure of hitting send.
+            </p>
+          </div>
+
+          <!-- Story Section (Edit freely) -->
+          <div class="space-y-4">
+            <h2 class="font-display text-2xl font-medium">The story behind the vault</h2>
+            <p class="font-serif text-base leading-[1.85] text-paper-ink/90 dark:text-paper-darkInk/90">
+              Most apps push you to broadcast everything instantly or bury your thoughts inside cold note-taking folders and random .txt files. WriteTo started from a simpler thought: what if you had a place that felt like folded stationery in a desk drawer—somewhere honest words could wait until the timing felt right?
+            </p>
+            <p class="font-serif text-base leading-[1.85] text-paper-ink/90 dark:text-paper-darkInk/90">
+              Maybe you send the letter next week. Maybe you revisit it six months from now and smile at how differently you feel. Either way, it won't get lost.
+            </p>
+          </div>
+
+          <!-- 3-Step Flow -->
+          <div class="pt-4">
+            <h2 class="font-display text-2xl font-medium mb-5">How it works</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
+                <span class="text-xs font-medium text-accent-clay block mb-1.5">01 · Draft</span>
+                <h3 class="font-display text-lg mb-1">Write without pressure</h3>
+                <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+                  No feeds, no likes, no read receipts. Just a blank page and the person you're thinking of.
+                </p>
+              </div>
+              <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
+                <span class="text-xs font-medium text-accent-sage block mb-1.5">02 · Hold</span>
+                <h3 class="font-display text-lg mb-1">Keep it safe</h3>
+                <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+                  Add a revisit note or a gentle date reminder. Letters stay privately synced to your account.
+                </p>
+              </div>
+              <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
+                <span class="text-xs font-medium text-accent-amber block mb-1.5">03 · Decide</span>
+                <h3 class="font-display text-lg mb-1">Send on your terms</h3>
+                <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+                  Copy it, open it in Email or WhatsApp when you're ready—or never send it at all.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Principles / Privacy Transparency -->
+          <div class="rounded-2xl bg-accent-sage/10 border border-accent-sage/20 p-5 sm:p-6 space-y-3">
+            <h2 class="font-display text-xl font-medium">A straight-up note on privacy</h2>
+            <ul class="text-sm text-paper-ink/85 dark:text-paper-darkInk/85 space-y-2 leading-relaxed">
+              <li>• <strong>Nothing auto-sends.</strong> Reminders only nudge you inside your vault—they never message the other person.</li>
+              <li>• <strong>Private by account.</strong> Letters live in Google Firebase under your Google account, locked so other users can't access them.</li>
+              <li>• <strong>No end-to-end encryption (yet).</strong> Just to be transparent: because it's a web app without E2EE, whoever runs WriteTo can technically access database records.</li>
+            </ul>
+          </div>
+
+          <!-- Minimal FAQ -->
+          <div class="space-y-3 pt-2">
+            <h2 class="font-display text-2xl font-medium mb-4">Quick questions</h2>
+
+            <details class="group rounded-xl border border-paper-line dark:border-paper-darkLine p-4">
+              <summary class="cursor-pointer font-medium text-sm flex items-center justify-between">
+                Do I need a Google account to write?
+                <span class="text-paper-muted group-open:rotate-45 transition">+</span>
+              </summary>
+              <p class="mt-2.5 text-xs sm:text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+                Yes, to keep your own private vault. Friends leaving you a note through your Mailbox Link don't need to sign in at all.
+              </p>
+            </details>
+
+            <details class="group rounded-xl border border-paper-line dark:border-paper-darkLine p-4">
+              <summary class="cursor-pointer font-medium text-sm flex items-center justify-between">
+                What happens if I mark a letter as Sent?
+                <span class="text-paper-muted group-open:rotate-45 transition">+</span>
+              </summary>
+              <p class="mt-2.5 text-xs sm:text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed">
+                A copy stays safely archived in your vault under the "Sent" filter so you never lose what you wrote.
+              </p>
+            </details>
+          </div>
+
+          <!-- CTA / Closing Sign-off -->
+          <div class="pt-6 border-t border-paper-line/80 dark:border-paper-darkLine/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="font-serif italic text-sm text-paper-muted dark:text-paper-darkMuted">
+              Made with care for the words that deserve a little more time.
+            </p>
+            <button id="about-write-btn" type="button" class="px-5 py-2.5 text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition shrink-0">
+              Write a letter
+            </button>
+          </div>
+
+        </article>
+      </section>
+
+      <!-- VIEW 5: SHARED MAILBOX / TIME CAPSULE DROP -->
+      <section id="view-mailbox" class="hidden animate-fade-up max-w-2xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+          <button id="mailbox-back-btn" type="button" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Back to Vault
+          </button>
+          <span id="mailbox-unlock-label" class="text-xs text-paper-muted dark:text-paper-darkMuted">Sealed mailbox</span>
         </div>
-        <div class="rounded-xl p-4 bg-paper-light/70 dark:bg-paper-dark/60 border border-paper-line/80 dark:border-paper-darkLine">
-          <span class="text-xs font-medium text-accent-amber block mb-1.5">03 · Decide</span>
-          <h3 class="font-display text-lg mb-1">Send on your terms</h3>
-          <p class="text-xs text-paper-muted dark:text-paper-darkMuted leading-relaxed">
-            Copy it, open it in Email or WhatsApp when you're ready—or never send it at all.
-          </p>
-        </div>
-      </div>
-    </div>
 
-    <!-- Principles / Privacy Transparency -->
-    <div class="rounded-2xl bg-accent-sage/10 border border-accent-sage/20 p-5 sm:p-6 space-y-3">
-      <h2 class="font-display text-xl font-medium">A straight-up note on privacy</h2>
-      <ul class="text-sm text-paper-ink/85 dark:text-paper-darkInk/85 space-y-2 leading-relaxed">
-        <li>• <strong>Nothing auto-sends.</strong> Reminders only nudge you inside your vault—they never message the other person.</li>
-        <li>• <strong>Private by account.</strong> Letters live in Google Firebase under your Google account, locked so other users can't access them.</li>
-        <li>• <strong>No end-to-end encryption (yet).</strong> Just to be transparent: because it's a web app without E2EE, whoever runs WriteTo can technically access database records.</li>
-      </ul>
-    </div>
+        <form id="mailbox-form" class="bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-6 sm:p-10 shadow-paper dark:shadow-paper-dark space-y-5">
+          <div>
+            <h2 class="font-display text-3xl font-medium">Leave a sealed note</h2>
+            <p class="text-sm text-paper-muted dark:text-paper-darkMuted mt-1">
+              No Google sign-in required. It goes straight into their mailbox and stays sealed until the unlock date.
+            </p>
+          </div>
 
-    <!-- Minimal FAQ -->
-    <div class="space-y-3 pt-2">
-      <h2 class="font-display text-2xl font-medium mb-4">Quick questions</h2>
+          <div>
+            <label for="mailbox-sender" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">From (optional — leave blank for anonymous)</label>
+            <input id="mailbox-sender" type="text" placeholder="e.g., A friend from chem class" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-paper-light dark:bg-paper-dark border border-paper-line dark:border-paper-darkLine focus:border-accent-clay" />
+          </div>
 
-      <details class="group rounded-xl border border-paper-line dark:border-paper-darkLine p-4">
-        <summary class="cursor-pointer font-medium text-sm flex items-center justify-between">
-          Do I need a Google account to write?
-          <span class="text-paper-muted group-open:rotate-45 transition">+</span>
-        </summary>
-        <p class="mt-2.5 text-xs sm:text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed">
-          Yes. Sign in with Google to write and save letters, so your vault stays with your account even if you switch devices.
-        </p>
-      </details>
+          <div>
+            <label for="mailbox-body" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">Your note</label>
+            <textarea id="mailbox-body" required rows="8" placeholder="Write something for them to open later…" class="w-full font-serif text-base leading-[1.85] bg-transparent border border-paper-line/80 dark:border-paper-darkLine rounded-2xl p-4 focus:border-accent-clay resize-y"></textarea>
+          </div>
 
-      <details class="group rounded-xl border border-paper-line dark:border-paper-darkLine p-4">
-        <summary class="cursor-pointer font-medium text-sm flex items-center justify-between">
-          What happens if I mark a letter as Sent?
-          <span class="text-paper-muted group-open:rotate-45 transition">+</span>
-        </summary>
-        <p class="mt-2.5 text-xs sm:text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed">
-          A copy stays safely archived in your vault under the "Sent" filter so you never lose what you wrote.
-        </p>
-      </details>
-    </div>
-
-    <!-- CTA / Closing Sign-off -->
-    <div class="pt-6 border-t border-paper-line/80 dark:border-paper-darkLine/80 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <p class="font-serif italic text-sm text-paper-muted dark:text-paper-darkMuted">
-        Made with care for the words that deserve a little more time.
-      </p>
-      <button id="about-write-btn" type="button" class="px-5 py-2.5 text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition shrink-0">
-        Write a letter
-      </button>
-    </div>
-
-  </article>
-</section>
+          <div class="flex items-center justify-between gap-3 pt-2">
+            <span id="mailbox-status" class="text-xs text-paper-muted dark:text-paper-darkMuted"></span>
+            <button type="submit" class="px-5 py-2.5 text-sm font-medium rounded-xl bg-accent-clay hover:bg-accent-clayHover text-white shadow-sm transition">
+              Drop into mailbox
+            </button>
+          </div>
+        </form>
+      </section>
     </main>
 
     <footer class="mt-20 pt-10 pb-6 border-t border-paper-line/80 dark:border-paper-darkLine/80 text-paper-muted dark:text-paper-darkMuted">
@@ -593,7 +659,6 @@
 
   <!-- Firebase + App Logic -->
   <script type="module">
-
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
@@ -612,9 +677,15 @@
     const LS_LETTERS_KEY = 'unsent_vault_letters_v2';
     const LS_THEME_KEY = 'unsent_theme';
 
+    // ----- Mailbox Link Params -----
+    const mailboxParams = new URLSearchParams(window.location.search);
+    const mailboxOwnerUid = mailboxParams.get('mailbox');
+    const mailboxUnlockDate = mailboxParams.get('unlock') || '2027-01-01';
+
     // ----- App State -----
     const state = {
       letters: [],
+      mailboxDrops: [],
       filter: 'all',
       search: '',
       currentLetterId: null,
@@ -624,6 +695,7 @@
       auth: null,
       user: null,
       unsubLetters: null,
+      unsubDrops: null,
     };
 
     // ----- DOM Helpers -----
@@ -631,6 +703,8 @@
     const viewVault = el('view-vault');
     const viewWrite = el('view-write');
     const viewRead = el('view-read');
+    const viewAbout = el('view-about');
+    const viewMailbox = el('view-mailbox');
 
     const lettersGrid = el('letters-grid');
     const vaultEmpty = el('vault-empty');
@@ -728,9 +802,7 @@
     function saveLocalFallback() {
       try {
         localStorage.setItem(LS_LETTERS_KEY, JSON.stringify(state.letters));
-      } catch (_) {
-        // Ignore storage quota or sandbox errors
-      }
+      } catch (_) {}
     }
 
     function loadLocalFallback() {
@@ -740,9 +812,7 @@
           const parsed = JSON.parse(rawLetters);
           if (Array.isArray(parsed)) state.letters = parsed;
         }
-      } catch (_) {
-        // Use in-memory state if localStorage is blocked
-      }
+      } catch (_) {}
     }
 
     function statusMeta(status) {
@@ -750,7 +820,7 @@
         case 'ready':
           return { label: 'Ready', cls: 'bg-accent-sage/15 text-accent-sage' };
         case 'sent':
-        case 'world': // letters released before the feed was removed
+        case 'world':
           return { label: 'Sent', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' };
         default:
           return { label: 'Draft', cls: 'bg-accent-clay/12 text-accent-clay' };
@@ -781,9 +851,11 @@
       viewVault.classList.add('hidden');
       viewWrite.classList.add('hidden');
       viewRead.classList.add('hidden');
-      el('view-about').classList.add('hidden');
+      viewAbout.classList.add('hidden');
+      viewMailbox.classList.add('hidden');
 
-      if (name === 'about') el('view-about').classList.remove('hidden');
+      if (name === 'about') viewAbout.classList.remove('hidden');
+      if (name === 'mailbox') viewMailbox.classList.remove('hidden');
       if (name === 'vault') { viewVault.classList.remove('hidden'); renderVault(); }
       if (name === 'write') viewWrite.classList.remove('hidden');
       if (name === 'read') viewRead.classList.remove('hidden');
@@ -792,8 +864,18 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function updateNavHighlight() {
-      el('nav-vault').classList.add('bg-paper-card', 'dark:bg-paper-darkCard', 'border', 'border-paper-line', 'dark:border-paper-darkLine', 'shadow-sm');
+    function updateNavHighlight(name) {
+      const active = ['bg-paper-card', 'dark:bg-paper-darkCard', 'border', 'border-paper-line', 'dark:border-paper-darkLine', 'shadow-sm', 'text-paper-ink', 'dark:text-paper-darkInk'];
+      const idle = ['text-paper-muted', 'dark:text-paper-darkMuted'];
+      el('nav-vault').classList.remove(...active, ...idle);
+      el('nav-about').classList.remove(...active, ...idle);
+      if (name === 'about') {
+        el('nav-about').classList.add(...active);
+        el('nav-vault').classList.add(...idle);
+      } else {
+        el('nav-vault').classList.add(...active);
+        el('nav-about').classList.add(...idle);
+      }
     }
 
     function updateFilterUI() {
@@ -806,7 +888,7 @@
       });
     }
 
-    // ----- Reminders (they only notify the writer, nothing is ever sent) -----
+    // ----- Reminders -----
     function dayFromNow(days) {
       const d = new Date();
       d.setDate(d.getDate() + days);
@@ -876,39 +958,142 @@
       if (filtered.length === 0) {
         lettersGrid.classList.add('hidden');
         vaultEmpty.classList.remove('hidden');
-        return;
+      } else {
+        lettersGrid.classList.remove('hidden');
+        vaultEmpty.classList.add('hidden');
+
+        filtered.forEach((letter) => {
+          const meta = statusMeta(letter.status || 'draft');
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'group text-left bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-5 shadow-envelope hover:border-accent-clay/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[210px]';
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${meta.cls}">${meta.label}</span>
+                <span class="text-xs text-paper-muted dark:text-paper-darkMuted">${formatDate(letter.createdAt)}</span>
+              </div>
+              <h3 class="font-display text-xl mb-1 group-hover:text-accent-clay transition-colors line-clamp-1">
+                To <span class="italic">${escapeHtml(letter.recipient || 'Someone')}</span>
+              </h3>
+              ${letter.title ? `<div class="text-xs italic text-paper-muted dark:text-paper-darkMuted mb-2 line-clamp-1">${escapeHtml(letter.title)}</div>` : ''}
+              <p class="font-serif text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed line-clamp-3">${escapeHtml(letter.body || '')}</p>
+            </div>
+            <div class="flex items-center justify-end pt-4 mt-4 border-t border-paper-line/60 dark:border-paper-darkLine/60 text-xs">
+              ${hasReminder(letter) ? `<span class="mr-3 text-accent-clay">Reminder ${formatDate(letter.remindOn + 'T00:00')}</span>` : ''}
+              <span class="text-paper-muted dark:text-paper-darkMuted group-hover:text-accent-clay group-hover:translate-x-0.5 transition-all">Open →</span>
+            </div>
+          `;
+          card.addEventListener('click', () => openLetter(letter.id));
+          lettersGrid.appendChild(card);
+        });
       }
 
-      lettersGrid.classList.remove('hidden');
-      vaultEmpty.classList.add('hidden');
+      renderMailboxDrops();
+    }
 
-      filtered.forEach((letter) => {
-        const meta = statusMeta(letter.status || 'draft');
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'group text-left bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-5 shadow-envelope hover:border-accent-clay/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[210px]';
+    // ----- Render Mailbox Drops -----
+    function renderMailboxDrops() {
+      const section = el('mailbox-drops-section');
+      const grid = el('mailbox-drops-grid');
+      const empty = el('mailbox-drops-empty');
+      if (!canWrite()) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+      grid.innerHTML = '';
 
+      const today = dayFromNow(0);
+      const sorted = [...state.mailboxDrops].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+      if (sorted.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      sorted.forEach((drop) => {
+        const isLocked = Boolean(drop.sealedUntil) && drop.sealedUntil > today;
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-paper-line dark:border-paper-darkLine bg-paper-card dark:bg-paper-darkCard p-5 shadow-envelope';
         card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${meta.cls}">${meta.label}</span>
-              <span class="text-xs text-paper-muted dark:text-paper-darkMuted">${formatDate(letter.createdAt)}</span>
-            </div>
-            <h3 class="font-display text-xl mb-1 group-hover:text-accent-clay transition-colors line-clamp-1">
-              To <span class="italic">${escapeHtml(letter.recipient || 'Someone')}</span>
-            </h3>
-            ${letter.title ? `<div class="text-xs italic text-paper-muted dark:text-paper-darkMuted mb-2 line-clamp-1">${escapeHtml(letter.title)}</div>` : ''}
-            <p class="font-serif text-sm text-paper-muted dark:text-paper-darkMuted leading-relaxed line-clamp-3">${escapeHtml(letter.body || '')}</p>
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${isLocked ? 'bg-accent-clay/12 text-accent-clay' : 'bg-accent-sage/15 text-accent-sage'}">
+              ${isLocked ? `Sealed until ${formatDate(drop.sealedUntil + 'T00:00')}` : 'Unlocked'}
+            </span>
+            <span class="text-xs text-paper-muted dark:text-paper-darkMuted">${formatDate(drop.createdAt)}</span>
           </div>
-          <div class="flex items-center justify-end pt-4 mt-4 border-t border-paper-line/60 dark:border-paper-darkLine/60 text-xs">
-            ${hasReminder(letter) ? `<span class="mr-3 text-accent-clay">Reminder ${formatDate(letter.remindOn + 'T00:00')}</span>` : ''}
-            <span class="text-paper-muted dark:text-paper-darkMuted group-hover:text-accent-clay group-hover:translate-x-0.5 transition-all">Open →</span>
-          </div>
+          <div class="font-display text-lg mb-1.5">From <span class="italic">${escapeHtml(drop.from || 'Anonymous')}</span></div>
+          ${isLocked
+            ? `<p class="text-xs text-paper-muted dark:text-paper-darkMuted italic">This note stays sealed until its unlock date.</p>`
+            : `<p class="font-serif text-sm text-paper-ink/90 dark:text-paper-darkInk/90 whitespace-pre-wrap leading-relaxed">${escapeHtml(drop.body || '')}</p>`
+          }
         `;
-        card.addEventListener('click', () => openLetter(letter.id));
-        lettersGrid.appendChild(card);
+        grid.appendChild(card);
       });
     }
+
+    // ----- Shareable Mailbox Link Helpers -----
+    function getShareMailboxLink() {
+      const uid = state.auth?.currentUser?.uid;
+      if (!uid) return '';
+      const unlockDate = el('mailbox-unlock-input')?.value || '2027-01-01';
+      const url = new URL(window.location.href);
+      url.search = `?mailbox=${encodeURIComponent(uid)}&unlock=${encodeURIComponent(unlockDate)}`;
+      return url.toString();
+    }
+
+    function copyMailboxLink() {
+      if (!canWrite()) return showToast('Sign in with Google first to get a mailbox link.', 'error');
+      const link = getShareMailboxLink();
+      if (!link) return;
+      copyTextToClipboard(link);
+      showToast('Mailbox link copied!', 'success');
+    }
+
+    el('copy-mailbox-btn')?.addEventListener('click', () => {
+      toggleUserDropdown(true);
+      copyMailboxLink();
+    });
+    el('share-mailbox-link-btn')?.addEventListener('click', copyMailboxLink);
+
+    el('mailbox-back-btn')?.addEventListener('click', () => {
+      history.replaceState({}, '', window.location.pathname);
+      switchView('vault');
+    });
+
+    el('mailbox-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.db || !mailboxOwnerUid) {
+        showToast('Missing mailbox link.', 'error');
+        return;
+      }
+      const body = el('mailbox-body').value.trim();
+      if (!body) return;
+
+      const statusEl = el('mailbox-status');
+      statusEl.textContent = 'Sealing note…';
+
+      try {
+        const dropsCol = collection(state.db, 'artifacts', state.appId, 'mailboxes', mailboxOwnerUid, 'drops');
+        await addDoc(dropsCol, {
+          from: el('mailbox-sender').value.trim() || 'Anonymous',
+          body,
+          sealedUntil: mailboxUnlockDate,
+          createdAt: new Date().toISOString(),
+          serverCreatedAt: serverTimestamp()
+        });
+        el('mailbox-form').reset();
+        statusEl.textContent = 'Sealed & delivered!';
+        showToast('Sealed note dropped into their mailbox', 'success');
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '';
+        showToast('Could not drop note. Check Firestore rules.', 'error');
+      }
+    });
 
     // ----- Open Reader View -----
     function openLetter(id) {
@@ -1190,9 +1375,7 @@
           });
           closeSendModal();
           await markCurrentAsSent();
-        } catch (_) {
-          // User dismissed share sheet
-        }
+        } catch (_) {}
       } else {
         copyTextToClipboard(text);
         closeSendModal();
@@ -1209,6 +1392,7 @@
     // ----- Navigation, Filters & Search Events -----
     el('nav-brand').addEventListener('click', () => switchView('vault'));
     el('nav-vault').addEventListener('click', () => switchView('vault'));
+    el('nav-about').addEventListener('click', () => switchView('about'));
     el('nav-write').addEventListener('click', () => openWrite());
     el('empty-write-btn').addEventListener('click', () => openWrite());
     el('write-back-btn').addEventListener('click', () => switchView('vault'));
@@ -1285,7 +1469,6 @@
       }
     });
 
-    // Copy letters written before Google sign-in into the signed-in vault
     async function moveLetters(uid, letters) {
       for (const { id, ...data } of letters) {
         await setDoc(doc(state.db, 'artifacts', state.appId, 'users', uid, 'letters', id), data);
@@ -1307,7 +1490,6 @@
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
 
-      // Read these before signing in, because signing in replaces state.letters
       let local = [];
       try { local = JSON.parse(localStorage.getItem(LS_LETTERS_KEY)) || []; } catch (_) {}
       const current = state.auth.currentUser;
@@ -1318,13 +1500,11 @@
         let carry = local;
         if (current?.isAnonymous) {
           try {
-            // Upgrades the guest account, so its cloud letters stay put
             user = (await linkWithPopup(current, provider)).user;
-            await user.getIdToken(true); // so the database rules see the Google account
+            await user.getIdToken(true);
             updateAuthUI(user);
           } catch (err) {
             if (err.code !== 'auth/credential-already-in-use') throw err;
-            // Returning user: sign into the existing account and bring guest letters along
             const credential = GoogleAuthProvider.credentialFromError(err);
             user = (await signInWithCredential(state.auth, credential)).user;
             carry = [...local, ...guestLetters];
@@ -1357,6 +1537,7 @@
       try {
         await signOut(state.auth);
         state.letters = [];
+        state.mailboxDrops = [];
         loadLocalFallback();
         renderVault();
         showToast('Signed out of Google');
@@ -1369,6 +1550,7 @@
     // ----- Firebase Subscriptions -----
     function detachListeners() {
       if (typeof state.unsubLetters === 'function') { state.unsubLetters(); state.unsubLetters = null; }
+      if (typeof state.unsubDrops === 'function') { state.unsubDrops(); state.unsubDrops = null; }
     }
 
     function attachFirestoreListeners(user) {
@@ -1387,6 +1569,19 @@
         }
       );
 
+      if (!user.isAnonymous) {
+        const dropsCol = collection(state.db, 'artifacts', state.appId, 'mailboxes', user.uid, 'drops');
+        state.unsubDrops = onSnapshot(
+          dropsCol,
+          (snap) => {
+            state.mailboxDrops = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderMailboxDrops();
+          },
+          (err) => {
+            console.warn('Mailbox drops sync error:', err);
+          }
+        );
+      }
     }
 
     // ----- Firebase Init with Graceful Local Fallback -----
@@ -1431,8 +1626,12 @@
             await signInAnonymously(state.auth);
           }
         }
+
+        if (mailboxOwnerUid) {
+          el('mailbox-unlock-label').textContent = `Unlocks ${formatDate(mailboxUnlockDate + 'T00:00')}`;
+          switchView('mailbox');
+        }
       } catch (_) {
-        // Graceful fallback to localStorage / in-memory
         detachListeners();
         state.usingFirebase = false;
         updateAuthUI(null);
@@ -1467,64 +1666,64 @@
     // ----- Boot -----
     initTheme();
     updateFilterUI();
-    updateNavHighlight('vault');
+    updateNavHighlight(mailboxOwnerUid ? 'mailbox' : 'vault');
     initStorage();
   </script>
   <script>
-  (function initFestiveSnow() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (function initFestiveSnow() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const canvas = document.getElementById('snow-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
 
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
-    const count = Math.min(80, Math.floor(width / 18)); // gentle density
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+      const count = Math.min(80, Math.floor(width / 18));
 
-    const flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 2.2 + 0.8,
-      speed: Math.random() * 0.7 + 0.35,
-      drift: Math.random() * 0.5 - 0.25,
-      wobble: Math.random() * Math.PI * 2,
-      wobbleSpeed: Math.random() * 0.015 + 0.005,
-      alpha: Math.random() * 0.45 + 0.25
-    }));
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        speed: Math.random() * 0.7 + 0.35,
+        drift: Math.random() * 0.5 - 0.25,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: Math.random() * 0.015 + 0.005,
+        alpha: Math.random() * 0.45 + 0.25
+      }));
 
-    function draw() {
-      ctx.clearRect(0, 0, width, height);
-      const isDark = document.documentElement.classList.contains('dark');
-      const color = isDark ? '237, 230, 218' : '158, 146, 132'; // matches paper-darkInk / warm muted paper tone
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const isDark = document.documentElement.classList.contains('dark');
+        const color = isDark ? '237, 230, 218' : '158, 146, 132';
 
-      for (const f of flakes) {
-        f.wobble += f.wobbleSpeed;
-        f.y += f.speed;
-        f.x += f.drift + Math.sin(f.wobble) * 0.35;
+        for (const f of flakes) {
+          f.wobble += f.wobbleSpeed;
+          f.y += f.speed;
+          f.x += f.drift + Math.sin(f.wobble) * 0.35;
 
-        if (f.y > height + 5) {
-          f.y = -5;
-          f.x = Math.random() * width;
+          if (f.y > height + 5) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 5) f.x = -5;
+          if (f.x < -5) f.x = width + 5;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${color}, ${f.alpha})`;
+          ctx.fill();
         }
-        if (f.x > width + 5) f.x = -5;
-        if (f.x < -5) f.x = width + 5;
-
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${color}, ${f.alpha})`;
-        ctx.fill();
+        requestAnimationFrame(draw);
       }
-      requestAnimationFrame(draw);
-    }
 
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    });
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
 
-    draw();
-  })();
-</script>
+      draw();
+    })();
+  </script>
 </body>
 </html>
