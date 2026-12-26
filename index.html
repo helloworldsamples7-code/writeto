@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" class="light">
 <head>
@@ -6,7 +7,7 @@
   <title>WriteTo — A Vault for Unsaid Letters</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter, Playfair Display & Lora -->
+  <!-- Google Fonts: Figtree, Playfair Display & Lora -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -50,7 +51,6 @@
     };
   </script>
   <style>
-    /* Subtle analog paper grain background */
     body {
       background-image:
         radial-gradient(rgba(122, 111, 98, 0.06) 1px, transparent 0),
@@ -64,10 +64,7 @@
         radial-gradient(rgba(237, 230, 218, 0.02) 1px, transparent 0);
     }
 
-    /* Folded stationery subtle crease */
-    .letter-crease {
-      position: relative;
-    }
+    .letter-crease { position: relative; }
     .letter-crease::before {
       content: "";
       position: absolute;
@@ -79,16 +76,12 @@
       pointer-events: none;
     }
 
-    /* Smooth view transition */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-up {
-      animation: fadeUp 0.28s ease-out forwards;
-    }
+    .animate-fade-up { animation: fadeUp 0.28s ease-out forwards; }
 
-    /* Subtle scrollbar styling */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(122, 111, 98, 0.25); border-radius: 999px; }
@@ -97,7 +90,6 @@
     :focus-visible { outline: 2px solid #9E5A47; outline-offset: 2px; }
     #letters-grid > button { position: relative; overflow: hidden; }
     #letters-grid > button::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: repeating-linear-gradient(115deg,#9E5A47 0 14px,transparent 14px 22px,#4F6D5C 22px 36px,transparent 36px 44px); opacity: .55; }
-    /* Hover graphics */
     #nav-brand svg, #nav-write svg, #read-send-btn svg, [id^="send-action-"] span svg, #theme-toggle svg { transition: transform .25s ease; }
     #letters-grid > button::after { content: ""; position: absolute; left: 18px; bottom: 12px; width: 32px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28' fill='%23FFFDF8' stroke='%239E5A47' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M3 12 16 2l13 10v14H3z'/%3E%3Cpath d='M8 17V7h16v10'/%3E%3Cpath d='M12 11h8M12 14h6' fill='none'/%3E%3Cpath d='M3 12l13 9 13-9v14H3z'/%3E%3C/svg%3E") center / contain no-repeat; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
     #letters-grid > button:focus-visible::after { opacity: 1; transform: none; }
@@ -132,7 +124,6 @@
   </style>
 </head>
 <body class="min-h-screen bg-paper-light dark:bg-paper-dark text-paper-ink dark:text-paper-darkInk font-sans transition-colors duration-300 antialiased">
-  <!-- Festive Snow Canvas -->
   <canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-20" aria-hidden="true"></canvas>
 
   <!-- Toast Notification -->
@@ -227,7 +218,6 @@
       <button id="send-action-mark-only" class="w-full mt-3 py-2 text-xs text-paper-muted dark:text-paper-darkMuted hover:text-accent-clay transition">
         Just mark as sent in my vault
       </button>
-
     </div>
   </div>
 
@@ -259,7 +249,6 @@
 
           <!-- Google Login / User Profile Menu -->
           <div class="relative flex items-center pl-1 sm:pl-1.5 border-l border-paper-line/70 dark:border-paper-darkLine/70">
-            <!-- Signed-out Button -->
             <button id="google-signin-btn" type="button" aria-label="Sign in with Google" class="px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-paper-line dark:border-paper-darkLine bg-paper-card dark:bg-paper-darkCard hover:bg-black/[0.03] dark:hover:bg-white/[0.05] shadow-sm transition inline-flex items-center gap-2">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
@@ -271,7 +260,6 @@
               <span class="hidden sm:inline md:hidden">Sign in</span>
             </button>
 
-            <!-- Signed-in Profile Trigger & Dropdown -->
             <div id="user-menu-wrap" class="hidden relative">
               <button id="user-menu-btn" type="button" class="flex items-center gap-2 p-1 pr-2 rounded-xl border border-paper-line dark:border-paper-darkLine bg-paper-card dark:bg-paper-darkCard hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition" aria-haspopup="true" aria-expanded="false">
                 <img id="user-avatar" src="https://placehold.co/64x64/9E5A47/FFFFFF?text=U" alt="User avatar" onerror="this.onerror=null;this.src='https://placehold.co/64x64/9E5A47/FFFFFF?text=U';" class="w-7 h-7 rounded-lg object-cover border border-paper-line/60 dark:border-paper-darkLine/60" />
@@ -304,9 +292,8 @@
     </header>
 
     <main class="pt-8 sm:pt-10">
-      <!-- VIEW 1: VAULT (HOME) -->
+      <!-- VIEW 1: VAULT -->
       <section id="view-vault" class="animate-fade-up">
-        <!-- Core Motto Banner -->
         <div class="text-center max-w-2xl mx-auto mb-9 sm:mb-11">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine text-xs text-paper-muted dark:text-paper-darkMuted mb-4 shadow-sm">
             <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -319,7 +306,6 @@
 
         <div id="reminder-banner" class="hidden mb-7 space-y-3"></div>
 
-        <!-- Search & Filter Bar -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 mb-7">
           <div class="inline-flex flex-wrap p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-paper-line/70 dark:border-paper-darkLine/70 self-start">
             <button data-filter="all" class="filter-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition">All</button>
@@ -334,10 +320,8 @@
           </div>
         </div>
 
-        <!-- Envelopes Grid -->
         <div id="letters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
-        <!-- Empty State -->
         <div id="vault-empty" class="hidden text-center py-20 px-4 border border-dashed border-paper-line dark:border-paper-darkLine rounded-2xl bg-paper-card/50 dark:bg-paper-darkCard/40">
           <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-accent-clay/10 text-accent-clay flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -352,7 +336,7 @@
         </div>
       </section>
 
-      <!-- MAILBOX NOTES (opened from the account menu) -->
+      <!-- MAILBOX NOTES (OWNER INBOX) -->
       <section id="view-inbox" class="hidden animate-fade-up max-w-3xl mx-auto">
         <button id="inbox-back-btn" type="button" class="text-sm mb-5 text-paper-muted dark:text-paper-darkMuted hover:text-accent-clay">‹ Back to Vault</button>
         <h2 class="font-display text-3xl sm:text-4xl font-medium">Mailbox Notes</h2>
@@ -384,19 +368,16 @@
         <form id="letter-form" class="bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-6 sm:p-10 shadow-paper dark:shadow-paper-dark">
           <input type="hidden" id="letter-id" />
 
-          <!-- Recipient -->
           <div class="mb-6">
             <label for="input-recipient" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">To (Name or alias)</label>
             <input id="input-recipient" type="text" required placeholder="e.g., Someone I met briefly, Maya, Future Me…" class="w-full font-display text-2xl sm:text-3xl bg-transparent border-b border-paper-line dark:border-paper-darkLine pb-2 focus:outline-none focus:border-accent-clay transition placeholder:text-paper-muted/40 dark:placeholder:text-paper-darkMuted/40" />
           </div>
 
-          <!-- Optional Title / Subject -->
           <div class="mb-7">
             <label for="input-title" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">Title / Subject <span class="opacity-75">(optional)</span></label>
             <input id="input-title" type="text" placeholder="e.g., What I didn't know how to say that evening" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-paper-light dark:bg-paper-dark border border-paper-line dark:border-paper-darkLine focus:outline-none focus:ring-2 focus:ring-accent-clay/30 focus:border-accent-clay transition" />
           </div>
 
-          <!-- Distraction-free Letter Body -->
           <div class="mb-7">
             <div class="flex items-center justify-between mb-2">
               <label for="input-body" class="block text-xs text-paper-muted dark:text-paper-darkMuted">Your letter</label>
@@ -405,7 +386,6 @@
             <textarea id="input-body" required rows="12" placeholder="Write it exactly how it feels right now. Nothing is sent unless you choose to send it…" class="w-full font-serif text-base sm:text-lg leading-[1.85] bg-transparent border border-paper-line/80 dark:border-paper-darkLine rounded-2xl p-4 sm:p-5 focus:outline-none focus:ring-2 focus:ring-accent-clay/25 focus:border-accent-clay transition resize-y placeholder:text-paper-muted/45 dark:placeholder:text-paper-darkMuted/45"></textarea>
           </div>
 
-          <!-- Optional Revisit Note -->
           <div class="mb-8">
             <label for="input-revisit" class="block text-xs text-paper-muted dark:text-paper-darkMuted mb-2">Revisit Note <span class="opacity-75">(optional — why you're holding onto this)</span></label>
             <input id="input-revisit" type="text" placeholder="e.g., Send once we actually know each other better" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-paper-light dark:bg-paper-dark border border-paper-line dark:border-paper-darkLine focus:outline-none focus:ring-2 focus:ring-accent-clay/30 focus:border-accent-clay transition" />
@@ -423,11 +403,9 @@
             <details class="text-xs mt-2 text-paper-muted dark:text-paper-darkMuted leading-relaxed">
               <summary class="cursor-pointer underline">How your letters are kept</summary>
               <p class="mt-2">Letters are saved in Google Firebase under your Google account, and other users can't open them.</p>
-              
             </details>
           </div>
 
-          <!-- Actions: Save to Vault, Mark Ready, Cancel -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-paper-line/70 dark:border-paper-darkLine/70">
             <button type="button" id="write-cancel-btn" class="px-4 py-2.5 text-sm rounded-xl border border-paper-line dark:border-paper-darkLine hover:bg-black/5 dark:hover:bg-white/5 transition">
               Cancel
@@ -462,7 +440,6 @@
           </div>
         </div>
 
-        <!-- Stationery Letter Card -->
         <article class="letter-crease bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-7 sm:p-12 shadow-paper dark:shadow-paper-dark relative overflow-hidden">
           <div class="flex flex-wrap items-start justify-between gap-4 pb-6 mb-8 border-b border-paper-line/80 dark:border-paper-darkLine/80">
             <div>
@@ -490,7 +467,6 @@
 
       <!-- VIEW 4: ABOUT / STORY PAGE -->
       <section id="view-about" class="hidden animate-fade-up max-w-3xl mx-auto">
-        <!-- Top Bar -->
         <div class="flex items-center justify-between mb-6">
           <button id="about-back-btn" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -499,10 +475,7 @@
           <span class="text-xs text-paper-muted dark:text-paper-darkMuted">About WriteTo</span>
         </div>
 
-        <!-- Main Editorial Card -->
         <article class="letter-crease bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-7 sm:p-12 shadow-paper dark:shadow-paper-dark space-y-10">
-
-          <!-- Hero / Origin -->
           <div class="text-center max-w-xl mx-auto pb-8 border-b border-paper-line/80 dark:border-paper-darkLine/80">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-clay/10 text-accent-clay text-xs font-medium mb-4">
               Why this exists
@@ -515,7 +488,6 @@
             </p>
           </div>
 
-          <!-- Story Section (Edit freely) -->
           <div class="space-y-4">
             <h2 class="font-display text-2xl font-medium">The story behind the vault</h2>
             <p class="font-serif text-base leading-[1.85] text-paper-ink/90 dark:text-paper-darkInk/90">
@@ -526,7 +498,6 @@
             </p>
           </div>
 
-          <!-- 3-Step Flow -->
           <div class="pt-4">
             <h2 class="font-display text-2xl font-medium mb-5">How it works</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -554,17 +525,14 @@
             </div>
           </div>
 
-          <!-- Principles / Privacy Transparency -->
           <div class="rounded-2xl bg-accent-sage/10 border border-accent-sage/20 p-5 sm:p-6 space-y-3">
             <h2 class="font-display text-xl font-medium">A straight-up note on privacy</h2>
             <ul class="text-sm text-paper-ink/85 dark:text-paper-darkInk/85 space-y-2 leading-relaxed">
               <li>• <strong>Nothing auto-sends.</strong> Reminders only nudge you inside your vault—they never message the other person.</li>
               <li>• <strong>Private by account.</strong> Letters live in Google Firebase under your Google account, locked so other users can't access them.</li>
-              
             </ul>
           </div>
 
-          <!-- Minimal FAQ -->
           <div class="space-y-3 pt-2">
             <h2 class="font-display text-2xl font-medium mb-4">Quick questions</h2>
 
@@ -589,7 +557,6 @@
             </details>
           </div>
 
-          <!-- CTA / Closing Sign-off -->
           <div class="pt-6 border-t border-paper-line/80 dark:border-paper-darkLine/80 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p class="font-serif italic text-sm text-paper-muted dark:text-paper-darkMuted">
               Made with care for the words that deserve a little more time.
@@ -598,11 +565,10 @@
               Write a letter
             </button>
           </div>
-
         </article>
       </section>
 
-      <!-- VIEW 5: SHARED MAILBOX / TIME CAPSULE DROP -->
+      <!-- VIEW 5: SHARED MAILBOX / TIME CAPSULE DROP (ANONYMOUS OK) -->
       <section id="view-mailbox" class="hidden animate-fade-up max-w-2xl mx-auto">
         <div class="flex items-center justify-between mb-6">
           <button id="mailbox-back-btn" type="button" class="inline-flex items-center gap-1.5 text-sm text-paper-muted dark:text-paper-darkMuted hover:text-paper-ink dark:hover:text-paper-darkInk transition">
@@ -686,23 +652,41 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, addDoc, setDoc, query, where, getCountFromServer, serverTimestamp, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      query,
+      where,
+      getCountFromServer,
+      serverTimestamp,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ----- Storage Keys for Local Fallback -----
     const LS_LETTERS_KEY = 'unsent_vault_letters_v2';
     const LS_THEME_KEY = 'unsent_theme';
     const LS_UNLOCK_KEY = 'unsent_mailbox_unlock_date';
 
-    // ----- Mailbox Link Params -----
     const mailboxParams = new URLSearchParams(window.location.search);
     const mailboxOwnerUid = mailboxParams.get('mailbox');
     const nextNewYear = () => `${new Date().getFullYear() + 1}-01-01`;
     const isValidDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
-    // Use the exact date from the URL if provided (valid YYYY-MM-DD), otherwise default to next New Year
     const linkDate = mailboxParams.get('unlock');
     const mailboxUnlockDate = isValidDate(linkDate) ? linkDate : nextNewYear();
 
-    const unlockInput = document.getElementById('mailbox-unlock-input');
+    const el = (id) => document.getElementById(id);
+
+    function dayFromNow(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    const unlockInput = el('mailbox-unlock-input');
     const savedUnlockDate = localStorage.getItem(LS_UNLOCK_KEY);
     unlockInput.value = isValidDate(savedUnlockDate) ? savedUnlockDate : nextNewYear();
     unlockInput.min = dayFromNow(1);
@@ -712,7 +696,6 @@
       }
     });
 
-    // ----- App State -----
     const state = {
       letters: [],
       mailboxDrops: [],
@@ -724,6 +707,7 @@
       db: null,
       auth: null,
       user: null,
+      authReadyPromise: null,
       unsubLetters: null,
       unsubDrops: null,
     };
@@ -732,8 +716,6 @@
       mailboxOwnerUid && state.auth?.currentUser?.uid === mailboxOwnerUid
     );
 
-    // ----- DOM Helpers -----
-    const el = (id) => document.getElementById(id);
     const viewVault = el('view-vault');
     const viewWrite = el('view-write');
     const viewRead = el('view-read');
@@ -781,7 +763,6 @@
     const dropdownUserEmail = el('dropdown-user-email');
     const signOutBtn = el('signout-btn');
 
-    // ----- Utility Helpers -----
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (ch) => ({
         '&': '&amp;',
@@ -804,13 +785,9 @@
       const inner = el('toast-inner');
       inner.textContent = msg;
       inner.className = 'px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border backdrop-blur-md transition-colors ';
-      if (type === 'success') {
-        inner.className += 'bg-accent-sage text-white border-accent-sage';
-      } else if (type === 'error') {
-        inner.className += 'bg-red-700 text-white border-red-800';
-      } else {
-        inner.className += 'bg-paper-ink text-paper-light border-paper-ink/20 dark:bg-paper-darkCard dark:text-paper-darkInk dark:border-paper-darkLine';
-      }
+      if (type === 'success') inner.className += 'bg-accent-sage text-white border-accent-sage';
+      else if (type === 'error') inner.className += 'bg-red-700 text-white border-red-800';
+      else inner.className += 'bg-paper-ink text-paper-light border-paper-ink/20 dark:bg-paper-darkCard dark:text-paper-darkInk dark:border-paper-darkLine';
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(toastTimer);
@@ -821,6 +798,9 @@
     }
 
     function copyTextToClipboard(text) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
@@ -834,16 +814,14 @@
     }
 
     function saveLocalFallback() {
-      try {
-        localStorage.setItem(LS_LETTERS_KEY, JSON.stringify(state.letters));
-      } catch (_) {}
+      try { localStorage.setItem(LS_LETTERS_KEY, JSON.stringify(state.letters)); } catch (_) {}
     }
 
     function loadLocalFallback() {
       try {
-        const rawLetters = localStorage.getItem(LS_LETTERS_KEY);
-        if (rawLetters) {
-          const parsed = JSON.parse(rawLetters);
+        const raw = localStorage.getItem(LS_LETTERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) state.letters = parsed;
         }
       } catch (_) {}
@@ -851,27 +829,19 @@
 
     function statusMeta(status) {
       switch (status) {
-        case 'ready':
-          return { label: 'Ready', cls: 'bg-accent-sage/15 text-accent-sage' };
+        case 'ready': return { label: 'Ready', cls: 'bg-accent-sage/15 text-accent-sage' };
         case 'sent':
-        case 'world':
-          return { label: 'Sent', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' };
-        default:
-          return { label: 'Draft', cls: 'bg-accent-clay/12 text-accent-clay' };
+        case 'world': return { label: 'Sent', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' };
+        default: return { label: 'Draft', cls: 'bg-accent-clay/12 text-accent-clay' };
       }
     }
 
-    // ----- Theme Toggle -----
     function initTheme() {
       try {
         const saved = localStorage.getItem(LS_THEME_KEY);
-        if (saved === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else if (saved === 'light') {
-          document.documentElement.classList.remove('dark');
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          document.documentElement.classList.add('dark');
-        }
+        if (saved === 'dark') document.documentElement.classList.add('dark');
+        else if (saved === 'light') document.documentElement.classList.remove('dark');
+        else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
       } catch (_) {}
     }
 
@@ -880,7 +850,6 @@
       try { localStorage.setItem(LS_THEME_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
     });
 
-    // ----- Navigation -----
     function switchView(name) {
       viewVault.classList.add('hidden');
       viewWrite.classList.add('hidden');
@@ -915,13 +884,6 @@
         if (btn.dataset.filter === state.filter) btn.classList.add(...activeCls);
         else btn.classList.add(...idleCls);
       });
-    }
-
-    // ----- Reminders -----
-    function dayFromNow(days) {
-      const d = new Date();
-      d.setDate(d.getDate() + days);
-      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
 
     const hasReminder = (l) => Boolean(l.remindOn) && l.status !== 'sent' && l.status !== 'world';
@@ -966,7 +928,6 @@
       });
     }
 
-    // ----- Render Vault -----
     function renderVault() {
       renderReminders();
       const q = state.search.trim().toLowerCase();
@@ -974,10 +935,7 @@
         .filter((l) => {
           const st = l.status === 'world' ? 'sent' : l.status || 'draft';
           if (state.filter !== 'all' && st !== state.filter) return false;
-          if (q) {
-            const hay = `${l.recipient || ''} ${l.title || ''} ${l.body || ''}`.toLowerCase();
-            return hay.includes(q);
-          }
+          if (q) return `${l.recipient || ''} ${l.title || ''} ${l.body || ''}`.toLowerCase().includes(q);
           return true;
         })
         .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
@@ -996,7 +954,6 @@
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'group text-left bg-paper-card dark:bg-paper-darkCard border border-paper-line dark:border-paper-darkLine rounded-2xl p-5 shadow-envelope hover:border-accent-clay/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[210px]';
-
           card.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
@@ -1022,7 +979,6 @@
       renderMailboxDrops();
     }
 
-    // ----- Render Mailbox Drops -----
     function renderMailboxDrops() {
       const drops = canWrite() ? [...state.mailboxDrops].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)) : [];
       document.querySelectorAll('.mb-count').forEach((n) => { n.textContent = drops.length || ''; });
@@ -1048,13 +1004,10 @@
       }).join('');
     }
 
-
-    // ----- Shareable Mailbox Link Helpers -----
     function getShareMailboxLink() {
       const uid = state.auth?.currentUser?.uid;
       if (!uid) return '';
-      const input = el('mailbox-unlock-input');
-      const unlockDate = input.value;
+      const unlockDate = el('mailbox-unlock-input').value;
       if (!unlockDate) {
         showToast('Please pick an unlock date first.', 'error');
         return '';
@@ -1072,10 +1025,18 @@
       showToast('Mailbox link copied!', 'success');
     }
 
-    el('copy-mailbox-btn')?.addEventListener('click', () => {
-      toggleUserDropdown(true);
-      copyMailboxLink();
-    });
+    // Ensures anonymous auth is ready before dropping a mailbox note (no Google sign-in required)
+    async function ensureMailboxAuth() {
+      if (!state.auth) return null;
+      if (state.authReadyPromise) {
+        await state.authReadyPromise;
+      }
+      if (state.auth.currentUser) return state.auth.currentUser;
+      const cred = await signInAnonymously(state.auth);
+      return cred.user;
+    }
+
+    el('copy-mailbox-btn')?.addEventListener('click', () => { toggleUserDropdown(true); copyMailboxLink(); });
     el('open-inbox-btn').addEventListener('click', () => { toggleUserDropdown(true); switchView('inbox'); });
     el('inbox-back-btn').addEventListener('click', () => switchView('vault'));
     el('share-mailbox-link-btn')?.addEventListener('click', copyMailboxLink);
@@ -1091,20 +1052,28 @@
         showToast('Missing mailbox link.', 'error');
         return;
       }
-      if (isOwnMailbox()) {
-        showToast("You can't drop a note into your own mailbox.", 'error');
-        return;
-      }
       const body = el('mailbox-body').value.trim();
       if (!body) return;
 
       const statusEl = el('mailbox-status');
+      const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
       statusEl.textContent = 'Sealing note…';
+      if (submitBtn) submitBtn.disabled = true;
 
       try {
+        const user = await ensureMailboxAuth();
+        if (!user) {
+          throw new Error('Anonymous authentication unavailable');
+        }
+        if (user.uid === mailboxOwnerUid) {
+          statusEl.textContent = '';
+          showToast("You can't drop a note into your own mailbox.", 'error');
+          return;
+        }
         const dropsCol = collection(state.db, 'artifacts', state.appId, 'mailboxes', mailboxOwnerUid, 'drops');
         await addDoc(dropsCol, {
           from: el('mailbox-sender').value.trim() || 'Anonymous',
+          senderUid: user.uid,
           body,
           sealedUntil: mailboxUnlockDate,
           createdAt: new Date().toISOString(),
@@ -1114,13 +1083,15 @@
         statusEl.textContent = 'Sealed & delivered!';
         showToast('Sealed note dropped into their mailbox', 'success');
       } catch (err) {
-        console.error(err);
+        console.error('Mailbox drop error:', err);
         statusEl.textContent = '';
-        showToast('Could not drop note. Check Firestore rules.', 'error');
+        const code = err?.code ? ` (${err.code})` : '';
+        showToast(`Could not drop note${code}. Check Firebase Auth & Firestore rules.`, 'error');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
-    // ----- Open Reader View -----
     function openLetter(id) {
       const letter = state.letters.find((l) => l.id === id);
       if (!letter) return;
@@ -1131,7 +1102,7 @@
       readStatusBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${meta.cls}`;
 
       readRecipient.textContent = letter.recipient || 'Someone';
-      if (letter.title && letter.title.trim()) {
+      if (letter.title?.trim()) {
         readTitle.textContent = letter.title.trim();
         readTitle.classList.remove('hidden');
       } else {
@@ -1152,7 +1123,7 @@
 
       readBody.textContent = letter.body || '';
 
-      if (letter.revisitNote && letter.revisitNote.trim()) {
+      if (letter.revisitNote?.trim()) {
         readRevisit.textContent = letter.revisitNote.trim();
         readRevisitWrap.classList.remove('hidden');
       } else {
@@ -1162,27 +1133,19 @@
       switchView('read');
     }
 
-    // ----- Open Write / Edit View -----
     function updateWordCount() {
       const words = (inputBody.value || '').trim().split(/\s+/).filter(Boolean).length;
       wordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
     }
 
-    // ----- Writing needs a Google account -----
     let wantsNewLetter = false;
     const canWrite = () => Boolean(state.auth?.currentUser?.providerData.some((p) => p.providerId === 'google.com'));
     function toggleSignInPrompt(open) {
       el('signin-modal').classList.toggle('hidden', !open);
       el('signin-modal').classList.toggle('flex', open);
     }
-    el('signin-continue').addEventListener('click', () => {
-      toggleSignInPrompt(false);
-      googleSignInBtn.click();
-    });
-    el('signin-cancel').addEventListener('click', () => {
-      wantsNewLetter = false;
-      toggleSignInPrompt(false);
-    });
+    el('signin-continue').addEventListener('click', () => { toggleSignInPrompt(false); googleSignInBtn.click(); });
+    el('signin-cancel').addEventListener('click', () => { wantsNewLetter = false; toggleSignInPrompt(false); });
 
     function openWrite(letter = null) {
       if (!canWrite()) {
@@ -1211,7 +1174,6 @@
 
     inputBody.addEventListener('input', updateWordCount);
 
-    // ----- Save Letter (Draft or Ready) -----
     async function saveLetter(targetStatus = null) {
       if (!canWrite()) {
         wantsNewLetter = false;
@@ -1267,24 +1229,11 @@
       }
     }
 
-    letterForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      saveLetter(null);
-    });
+    letterForm.addEventListener('submit', (e) => { e.preventDefault(); saveLetter(null); });
+    el('btn-mark-ready').addEventListener('click', () => saveLetter('ready'));
 
-    el('btn-mark-ready').addEventListener('click', () => {
-      saveLetter('ready');
-    });
-
-    // ----- Delete Letter -----
-    function openDeleteModal() {
-      deleteModal.classList.remove('hidden');
-      deleteModal.classList.add('flex');
-    }
-    function closeDeleteModal() {
-      deleteModal.classList.add('hidden');
-      deleteModal.classList.remove('flex');
-    }
+    function openDeleteModal() { deleteModal.classList.remove('hidden'); deleteModal.classList.add('flex'); }
+    function closeDeleteModal() { deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); }
 
     el('read-delete-btn').addEventListener('click', openDeleteModal);
     el('delete-cancel').addEventListener('click', closeDeleteModal);
@@ -1295,8 +1244,7 @@
       if (!id) return;
       try {
         if (state.usingFirebase && state.db && state.user) {
-          const ref = doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'letters', id);
-          await deleteDoc(ref);
+          await deleteDoc(doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'letters', id));
         } else {
           state.letters = state.letters.filter((l) => l.id !== id);
           saveLocalFallback();
@@ -1311,10 +1259,7 @@
       }
     });
 
-    // ----- Send Letter Modal -----
-    function getCurrentLetter() {
-      return state.letters.find((l) => l.id === state.currentLetterId);
-    }
+    function getCurrentLetter() { return state.letters.find((l) => l.id === state.currentLetterId); }
 
     function formattedLetterText(letter) {
       const header = letter.title ? `${letter.title}\n\nTo ${letter.recipient},\n\n` : `To ${letter.recipient},\n\n`;
@@ -1327,8 +1272,9 @@
       const sentAt = new Date().toISOString();
       try {
         if (state.usingFirebase && state.db && state.user) {
-          const ref = doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'letters', letter.id);
-          await updateDoc(ref, { status: 'sent', sentAt, updatedAt: sentAt });
+          await updateDoc(doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'letters', letter.id), {
+            status: 'sent', sentAt, updatedAt: sentAt
+          });
         } else {
           letter.status = 'sent';
           letter.sentAt = sentAt;
@@ -1351,10 +1297,7 @@
       sendModal.classList.remove('hidden');
       sendModal.classList.add('flex');
     }
-    function closeSendModal() {
-      sendModal.classList.add('hidden');
-      sendModal.classList.remove('flex');
-    }
+    function closeSendModal() { sendModal.classList.add('hidden'); sendModal.classList.remove('flex'); }
 
     el('read-send-btn').addEventListener('click', openSendModal);
     el('send-modal-close').addEventListener('click', closeSendModal);
@@ -1372,9 +1315,7 @@
     el('send-action-email').addEventListener('click', async () => {
       const letter = getCurrentLetter();
       if (!letter) return;
-      const subject = encodeURIComponent(letter.title || `A letter for ${letter.recipient}`);
-      const body = encodeURIComponent(letter.body || '');
-      window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+      window.open(`mailto:?subject=${encodeURIComponent(letter.title || `A letter for ${letter.recipient}`)}&body=${encodeURIComponent(letter.body || '')}`, '_blank');
       closeSendModal();
       await markCurrentAsSent();
     });
@@ -1382,8 +1323,7 @@
     el('send-action-whatsapp').addEventListener('click', async () => {
       const letter = getCurrentLetter();
       if (!letter) return;
-      const text = encodeURIComponent(formattedLetterText(letter));
-      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
+      window.open(`https://wa.me/?text=${encodeURIComponent(formattedLetterText(letter))}`, '_blank', 'noopener');
       closeSendModal();
       await markCurrentAsSent();
     });
@@ -1394,10 +1334,7 @@
       const text = formattedLetterText(letter);
       if (navigator.share) {
         try {
-          await navigator.share({
-            title: letter.title || `A letter for ${letter.recipient}`,
-            text
-          });
+          await navigator.share({ title: letter.title || `A letter for ${letter.recipient}`, text });
           closeSendModal();
           await markCurrentAsSent();
         } catch (_) {}
@@ -1409,12 +1346,8 @@
       }
     });
 
-    el('send-action-mark-only').addEventListener('click', async () => {
-      closeSendModal();
-      await markCurrentAsSent();
-    });
+    el('send-action-mark-only').addEventListener('click', async () => { closeSendModal(); await markCurrentAsSent(); });
 
-    // ----- Navigation, Filters & Search Events -----
     el('nav-brand').addEventListener('click', () => switchView('vault'));
     el('nav-vault').addEventListener('click', () => switchView('vault'));
     el('nav-write').addEventListener('click', () => openWrite());
@@ -1422,32 +1355,19 @@
     el('write-back-btn').addEventListener('click', () => switchView('vault'));
     el('write-cancel-btn').addEventListener('click', () => switchView('vault'));
     el('read-back-btn').addEventListener('click', () => switchView('vault'));
-    el('read-edit-btn').addEventListener('click', () => {
-      const letter = getCurrentLetter();
-      if (letter) openWrite(letter);
-    });
+    el('read-edit-btn').addEventListener('click', () => { const l = getCurrentLetter(); if (l) openWrite(l); });
 
-    // Footer links
     el('footer-nav-vault').addEventListener('click', () => switchView('vault'));
     el('footer-about').addEventListener('click', () => switchView('about'));
     el('about-back-btn').addEventListener('click', () => switchView('vault'));
     el('about-write-btn').addEventListener('click', () => openWrite());
     el('footer-back-top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-    searchInput.addEventListener('input', (e) => {
-      state.search = e.target.value || '';
-      renderVault();
-    });
-
+    searchInput.addEventListener('input', (e) => { state.search = e.target.value || ''; renderVault(); });
     filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.filter = btn.dataset.filter || 'all';
-        updateFilterUI();
-        renderVault();
-      });
+      btn.addEventListener('click', () => { state.filter = btn.dataset.filter || 'all'; updateFilterUI(); renderVault(); });
     });
 
-    // ----- Firebase Auth UI & Google Login -----
     function updateAuthUI(user) {
       const isGoogleUser = Boolean(user && !user.isAnonymous);
       if (isGoogleUser) {
@@ -1473,25 +1393,12 @@
 
     function toggleUserDropdown(forceClose = false) {
       const willOpen = forceClose ? false : userDropdown.classList.contains('hidden');
-      if (willOpen) {
-        userDropdown.classList.remove('hidden');
-        userMenuBtn.setAttribute('aria-expanded', 'true');
-      } else {
-        userDropdown.classList.add('hidden');
-        userMenuBtn.setAttribute('aria-expanded', 'false');
-      }
+      userDropdown.classList.toggle('hidden', !willOpen);
+      userMenuBtn.setAttribute('aria-expanded', String(willOpen));
     }
 
-    userMenuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleUserDropdown();
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!userMenuWrap.contains(e.target)) {
-        toggleUserDropdown(true);
-      }
-    });
+    userMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleUserDropdown(); });
+    document.addEventListener('click', (e) => { if (!userMenuWrap.contains(e.target)) toggleUserDropdown(true); });
 
     async function moveLetters(uid, letters) {
       for (const { id, ...data } of letters) {
@@ -1536,10 +1443,7 @@
         } else {
           user = (await signInWithPopup(state.auth, provider)).user;
         }
-        if (wantsNewLetter) {
-          wantsNewLetter = false;
-          openWrite();
-        }
+        if (wantsNewLetter) { wantsNewLetter = false; openWrite(); }
         try {
           await moveLetters(user.uid, carry);
           localStorage.removeItem(LS_LETTERS_KEY);
@@ -1571,7 +1475,6 @@
       }
     });
 
-    // ----- Firebase Subscriptions -----
     function detachListeners() {
       if (typeof state.unsubLetters === 'function') { state.unsubLetters(); state.unsubLetters = null; }
       if (typeof state.unsubDrops === 'function') { state.unsubDrops(); state.unsubDrops = null; }
@@ -1584,36 +1487,23 @@
       const privateCol = collection(state.db, 'artifacts', state.appId, 'users', user.uid, 'letters');
       state.unsubLetters = onSnapshot(
         privateCol,
-        (snap) => {
-          state.letters = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderVault();
-        },
-        (err) => {
-          console.error('Vault sync error:', err);
-        }
+        (snap) => { state.letters = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderVault(); },
+        (err) => console.error('Vault sync error:', err)
       );
 
       if (!user.isAnonymous) {
         const dropsCol = collection(state.db, 'artifacts', state.appId, 'mailboxes', user.uid, 'drops');
         state.unsubDrops = onSnapshot(
           dropsCol,
-          (snap) => {
-            state.mailboxDrops = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderMailboxDrops();
-          },
-          (err) => {
-            console.warn('Mailbox drops sync error:', err);
-          }
+          (snap) => { state.mailboxDrops = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderMailboxDrops(); },
+          (err) => console.warn('Mailbox drops sync error:', err)
         );
       }
     }
 
-    // ----- Firebase Init with Graceful Local Fallback -----
     async function initStorage() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          throw new Error('Firebase config not provided');
-        }
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) throw new Error('Firebase config not provided');
         const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
         const app = initializeApp(config);
         state.db = getFirestore(app);
@@ -1648,14 +1538,17 @@
           }
         });
 
-        await state.auth.authStateReady();
-        if (!state.auth.currentUser) {
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(state.auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(state.auth);
+        state.authReadyPromise = (async () => {
+          await state.auth.authStateReady();
+          if (!state.auth.currentUser) {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await signInWithCustomToken(state.auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(state.auth);
+            }
           }
-        }
+        })();
+        await state.authReadyPromise;
 
         if (mailboxOwnerUid) {
           if (isOwnMailbox()) {
@@ -1678,7 +1571,6 @@
       }
     }
 
-    // ----- Live visitor count -----
     async function updatePresence() {
       const user = state.auth?.currentUser;
       const wrap = el('online-wrap');
@@ -1699,16 +1591,15 @@
     setInterval(updatePresence, 60000);
     document.addEventListener('visibilitychange', updatePresence);
 
-    // ----- Boot -----
     initTheme();
     updateFilterUI();
     updateNavHighlight(mailboxOwnerUid ? 'mailbox' : 'vault');
     initStorage();
   </script>
+
   <script>
     (function initFestiveSnow() {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       const canvas = document.getElementById('snow-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -1737,14 +1628,9 @@
           f.wobble += f.wobbleSpeed;
           f.y += f.speed;
           f.x += f.drift + Math.sin(f.wobble) * 0.35;
-
-          if (f.y > height + 5) {
-            f.y = -5;
-            f.x = Math.random() * width;
-          }
+          if (f.y > height + 5) { f.y = -5; f.x = Math.random() * width; }
           if (f.x > width + 5) f.x = -5;
           if (f.x < -5) f.x = width + 5;
-
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(${color}, ${f.alpha})`;
@@ -1757,9 +1643,10 @@
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
       });
-
       draw();
     })();
   </script>
 </body>
 </html>
+
+```
